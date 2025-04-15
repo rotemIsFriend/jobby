@@ -4,14 +4,27 @@ from bson import ObjectId
 from bson.errors import InvalidId
 from app.core.exceptions import AppException
 from app.db.user_handler import UserHandler
+from pymongo import DESCENDING
 
+RECENT_JOBS_QUERY = {
+    "find": {},
+    "sort": [("created_at", -1)],
+    "limit": 5
+}
 
 class JobsHandler:
     def __init__(self, db: AsyncIOMotorDatabase):
         self.collection = db["jobs"]
 
-    async def get_all_jobs(self) -> List[dict]:
-        return await self.collection.find().to_list(length=100)
+    async def get_all_jobs(self, skip: int = 0, limit: int = 20) -> List[dict]:
+    return (
+        await self.collection
+        .find()
+        .skip(skip)
+        .limit(limit)
+        .to_list(length=limit)
+    )
+
 
     async def get_job_by_id(self, job_id: str) -> Optional[Dict[str, Any]]:
         try:
@@ -19,30 +32,42 @@ class JobsHandler:
         except InvalidId:
             raise AppException.invalid_id_exception()
         return job
-    
-    async def filter_jobs(self, query: dict) -> List[dict]:
-        return await self.collection.find(query).to_list(length=100)
 
-    async def filter_jobs(self, query: dict) -> List[dict]:
-        return await self.collection.find(query).to_list(length=100)
+    async def filter_jobs(
+        self, 
+        query: dict, 
+        skip: int = 0, 
+        limit: int = 20) -> List[dict]:
+        return (
+            await self.collection
+            .find(query)
+            .skip(skip)
+            .limit(limit)
+            .to_list(length=limit)
+    )
 
-
-    async def get_saved_jobs_for_user(self, user_id: str) -> List[Dict[str, Any]]:
-        try:
-            user = await UserHandler(self.db, "users").get_user_by_id(user_id)
-        except InvalidId:
-            raise AppException.invalid_id_exception()
-
-        if not user:
-            raise AppException.user_not_found_exception()
-
-        if "saved_jobs" not in user or not isinstance(user["saved_jobs"], list):
+    async def get_saved_jobs_for_user(
+        self, 
+        user_id: str, 
+        skip: int = 0, 
+        limit: int = 20) -> List[Dict[str, Any]]:
+        user = await self.db["users"].find_one({"_id": ObjectId(user_id)})
+        if not user or "saved_jobs" not in user:
             return []
 
-        try:
-            saved_ids = [ObjectId(jid) for jid in user["saved_jobs"]]
-        except InvalidId:
-            raise AppException.invalid_id_exception()
+        saved_ids = [ObjectId(jid) for jid in user["saved_jobs"]]
+        cursor = (
+            self.collection
+            .find({"_id": {"$in": saved_ids}})
+            .skip(skip)
+            .limit(limit)
+        )
+        return await cursor.to_list(length=limit)
 
-        jobs = await self.collection.find({"_id": {"$in": saved_ids}}).to_list(length=100)
-        return jobs
+    async def get_recent_jobs(self, limit: int = RECENT_JOBS_QUERY["limit"]) -> List[Dict[str, Any]]:
+        query = RECENT_JOBS_QUERY["find"]
+        sort = RECENT_JOBS_QUERY["sort"]
+
+        cursor = self.collection.find(query).sort(sort).limit(limit)
+        return await cursor.to_list(length=limit)
+

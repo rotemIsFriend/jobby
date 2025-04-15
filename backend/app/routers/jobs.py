@@ -1,29 +1,43 @@
-from fastapi import APIRouter, Depends, Query, Path, HTTPException
+from fastapi import APIRouter, Depends, Query, Path
 from bson import ObjectId
+from bson.errors import InvalidId
 from typing import List, Optional
 from app.models.job import Job
 from app.services.auth_dependency import get_current_user
 from app.db.mongo import db
 from app.db.jobs_handler import JobsHandler
 from app.core.exceptions import AppException
-
+from app.core.response import create_response
 
 router = APIRouter()
 jobs_handler = JobsHandler(db)
 
+# === Response Messages ===
+JOBS_RETRIEVED = "Jobs retrieved successfully"
+JOB_RETRIEVED = "Job retrieved successfully"
+FILTERED_JOBS_RETRIEVED = "Filtered jobs retrieved successfully"
+
 @router.get("/jobs", response_model=List[Job])
-async def get_all_jobs(user_id: str = Depends(get_current_user)):
-    return await jobs_handler.get_all_jobs()
+async def get_all_jobs(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, gt=0, le=100),
+    user_id: str = Depends(get_current_user)
+):
+    jobs = await jobs_handler.get_all_jobs(skip=skip, limit=limit)
+    return create_response(jobs, message=JOBS_RETRIEVED)
 
 @router.get("/jobs/{job_id}", response_model=Job)
 async def get_job_by_id(
     job_id: str = Path(...),
     user_id: str = Depends(get_current_user)
 ):
-    job = await jobs_handler.get_job_by_id(job_id)
-    if not job:
-        raise AppException.job_not_found_exception()
-    return job
+    try:
+        job = await jobs_handler.get_job_by_id(job_id)
+        if not job:
+            raise AppException.job_not_found_exception()
+        return create_response(job, message=JOB_RETRIEVED)
+    except InvalidId:
+        raise AppException.invalid_id_exception()
 
 @router.get("/jobs/filter", response_model=List[Job])
 async def filter_jobs(
@@ -31,9 +45,12 @@ async def filter_jobs(
     experience_level: Optional[str] = None,
     company_name: Optional[str] = None,
     technologies: Optional[List[str]] = Query(None),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, gt=0, le=100),
     user_id: str = Depends(get_current_user)
 ):
     query = {}
+
     if location:
         query["location"] = location
     if experience_level:
@@ -43,6 +60,5 @@ async def filter_jobs(
     if technologies:
         query["technologies"] = {"$all": technologies}
 
-    filtered_jobs = await jobs_handler.filter_jobs(query)
-    return filtered_jobs
-
+    jobs = await jobs_handler.filter_jobs(query, skip=skip, limit=limit)
+    return create_response(jobs, message=FILTERED_JOBS_RETRIEVED)

@@ -11,3 +11,6 @@ class Job(BaseModel):
     experience_level: str
     technologies: List[str]
     created_at: Optional[datetime] = None
+
+    class Config:
+        allow_population_by_field_name = True

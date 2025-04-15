@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Query
 from typing import List
 from bson.errors import InvalidId
 
@@ -7,14 +7,25 @@ from app.db.mongo import db
 from app.db.jobs_handler import JobsHandler
 from app.models.job import Job
 from app.core.exceptions import AppException
+from app.core.response import create_response
 
 router = APIRouter()
 jobs_handler = JobsHandler(db)
 
+# === Response Messages ===
+FAVORITES_RETRIEVED = "Favorite jobs retrieved successfully"
+JOB_ADDED_TO_FAVORITES = "Job added to favorites"
+JOB_REMOVED_FROM_FAVORITES = "Job removed from favorites"
+
 @router.get("/favorites", response_model=List[Job])
-async def get_saved_jobs(user_id: str = Depends(get_current_user)):
+async def get_saved_jobs(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, gt=0, le=100),
+    user_id: str = Depends(get_current_user)
+):
     try:
-        return await jobs_handler.get_saved_jobs_for_user(user_id)
+        jobs = await jobs_handler.get_saved_jobs_for_user(user_id, skip=skip, limit=limit)
+        return create_response(jobs, message=FAVORITES_RETRIEVED)
     except InvalidId:
         raise AppException.invalid_id_exception()
     except Exception as e:
@@ -26,7 +37,10 @@ async def save_job_to_favorites(job_id: str, user_id: str = Depends(get_current_
         success = await jobs_handler.save_job_for_user(user_id, job_id)
         if not success:
             raise AppException.already_saved_exception()
-        return {"message": "Job added to favorites."}
+        return create_response(
+            data={"job_id": job_id},
+            message=JOB_ADDED_TO_FAVORITES
+        )
     except InvalidId:
         raise AppException.invalid_id_exception()
     except Exception as e:
@@ -38,7 +52,7 @@ async def remove_saved_job(job_id: str, user_id: str = Depends(get_current_user)
         success = await jobs_handler.remove_saved_job(user_id, job_id)
         if not success:
             raise AppException.job_not_saved_exception()
-        return
+        return  # 204 - No Content
     except InvalidId:
         raise AppException.invalid_id_exception()
     except Exception as e:
