@@ -1,6 +1,6 @@
 from typing import List, Dict
 from app.db.mongo import db
-from app.services.external.remotive_api import RemotiveService
+from app.services.remotive_api import RemotiveService
 
 class JobImporter:
     def __init__(self):

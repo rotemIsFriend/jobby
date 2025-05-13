@@ -17,13 +17,13 @@ class JobsHandler:
         self.collection = db["jobs"]
 
     async def get_all_jobs(self, skip: int = 0, limit: int = 20) -> List[dict]:
-    return (
-        await self.collection
-        .find()
-        .skip(skip)
-        .limit(limit)
-        .to_list(length=limit)
-    )
+        return (
+            await self.collection
+            .find()
+            .skip(skip)
+            .limit(limit)
+            .to_list(length=limit)
+        )
 
 
     async def get_job_by_id(self, job_id: str) -> Optional[Dict[str, Any]]:
@@ -64,7 +64,9 @@ class JobsHandler:
         )
         return await cursor.to_list(length=limit)
 
-    async def get_recent_jobs(self, limit: int = RECENT_JOBS_QUERY["limit"]) -> List[Dict[str, Any]]:
+    async def get_recent_jobs(
+        self, 
+        limit: int = RECENT_JOBS_QUERY["limit"]) -> List[Dict[str, Any]]:
         query = RECENT_JOBS_QUERY["find"]
         sort = RECENT_JOBS_QUERY["sort"]
 

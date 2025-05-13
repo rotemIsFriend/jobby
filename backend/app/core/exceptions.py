@@ -1,7 +1,8 @@
 from fastapi import HTTPException, status
 
 
-class AppException:
+class AppException(Exception):
+    """Base class for all exceptions in the application."""
 
     # --- AUTH / USERS ---
 

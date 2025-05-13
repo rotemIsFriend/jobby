@@ -1,8 +1,15 @@
 fastapi
 uvicorn
 motor
+httpx
+beautifulsoup4
 pydantic[email]
 passlib[bcrypt]
 python-jose[cryptography]
 python-dotenv
 python-dateutil
+pytest
+pytest-asyncio
+httpx
+mongomock_motor
+

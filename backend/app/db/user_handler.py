@@ -1,4 +1,6 @@
 from motor.motor_asyncio import AsyncIOMotorDatabase
+from pymongo.errors import DuplicateKeyError
+from app.core.exceptions import AppException
 from typing import Optional, Dict, Any
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -8,9 +10,16 @@ class UserHandler:
     def __init__(self, db: AsyncIOMotorDatabase):
         self.collection = db["users"]
 
-    async def create_user(self, data: Dict[str, Any]) -> str:
-        result = await self.collection.insert_one(data)
-        return str(result.inserted_id)
+    async def create_user(self, user_data: Dict[str, Any]) -> str:
+        try:
+            result = await self.collection.insert_one(user_data)
+            return {
+                "id": str(result.inserted_id),
+                "email": user_data["email"],
+                "username": user_data["username"]
+            }   
+        except DuplicateKeyError:
+            raise AppException.email_already_exists_exception()
 
     async def get_user_by_filter(self, query: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         return await self.collection.find_one(query)

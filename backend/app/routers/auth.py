@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from app.models.user import UserCreate
+from app.models.user import UserCreate, UserLogin
 from app.db.mongo import db
 from app.db.user_handler import UserHandler
 from app.services.auth_service import AuthService
@@ -39,7 +39,7 @@ async def register_user(user: UserCreate):
 
 # === Login Endpoint ===
 @router.post("/login")
-async def login_user(user: UserCreate):
+async def login_user(user: UserLogin):
     existing = await users_handler.get_user_by_filter({"email": user.email})
 
     if not existing or not AuthService.verify_password(user.password, existing["hashed_password"]):
