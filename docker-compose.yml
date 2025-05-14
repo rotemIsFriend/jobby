@@ -13,6 +13,14 @@ services:
     environment:
       - MONGO_URI=mongodb://mongo:27017
 
+  frontend:
+    build: ./frontend
+    container_name: jobby-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
   mongo:
     image: mongo:6
     container_name: jobby-mongo
