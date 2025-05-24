@@ -8,6 +8,7 @@ import {
 } from '@mui/material';
 import JobCard from '../components/JobCard';
 import { useNavigate } from 'react-router-dom';
+import { JOBS_URL } from '../config/apiRoutes';
 
 type Job = {
   _id: string;
@@ -28,7 +29,7 @@ const JobsPage: React.FC = () => {
   useEffect(() => {
     const fetchJobs = async () => {
       try {
-        const response = await fetch('http://localhost:8000/jobs');
+        const response = await fetch(JOBS_URL);
         const data = await response.json();
         if (!response.ok) throw new Error(data.detail || 'Failed to fetch jobs');
         setJobs(data.data || []);

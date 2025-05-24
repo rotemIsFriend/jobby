@@ -3,10 +3,10 @@ import httpx
 from typing import List, Dict
 from datetime import datetime
 from bs4 import BeautifulSoup  
-from dateutil.parser import parse as parse_date  # 🔔 requires installation
+from dateutil.parser import parse as parse_date
 
 # ==== URL ====
-REMOTIVE_API_URL = "https://remotive.io/api/remote-jobs"
+REMOTIVE_API_URL = "https://remotive.com/api/remote-jobs"
 
 class RemotiveService:
 
@@ -43,11 +43,25 @@ class RemotiveService:
 
             data = response.json()
             raw_jobs = data.get("jobs", [])
-            return [RemotiveService.map_remotive_to_job(job) for job in raw_jobs]
+            jobs = []
+
+            for job in raw_jobs:
+                if not all([
+                    job.get("title"),
+                    job.get("company_name"),
+                    job.get("candidate_required_location"),
+                    job.get("description")
+                ]):
+                    continue
+                jobs.append(RemotiveService.map_remotive_to_job(job))
+
+            print(f"✅ Imported {len(jobs)} valid jobs out of {len(raw_jobs)} fetched.")
+            return jobs
 
         except Exception as e:
             print(f"Remotive API fetch failed: {e}")
             return []
+
 
     @staticmethod
     def infer_experience_level(text: str) -> str:

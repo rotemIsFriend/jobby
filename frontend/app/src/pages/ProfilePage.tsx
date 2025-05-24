@@ -11,6 +11,7 @@ import {
 } from '@mui/material';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { PROFILE_URL } from '../config/apiRoutes';
 
 const ProfilePage: React.FC = () => {
   const { token, logout } = useAuth();
@@ -23,11 +24,12 @@ const ProfilePage: React.FC = () => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const response = await fetch('http://localhost:8000/profile', {
+        const response = await fetch(PROFILE_URL, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         });
+        
         const data = await response.json();
         if (!response.ok) throw new Error(data.detail || 'Failed to fetch profile');
         setEmail(data.data.email || '');
@@ -44,7 +46,7 @@ const ProfilePage: React.FC = () => {
     try {
       setError('');
       setSuccess('');
-      const response = await fetch('http://localhost:8000/profile', {
+      const response = await fetch(PROFILE_URL, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -52,6 +54,7 @@ const ProfilePage: React.FC = () => {
         },
         body: JSON.stringify({ email, username }),
       });
+      
       if (!response.ok) throw new Error('Update failed');
       setSuccess('Profile updated successfully');
     } catch (err: any) {
@@ -62,12 +65,13 @@ const ProfilePage: React.FC = () => {
   const handleDelete = async () => {
     try {
       setError('');
-      const response = await fetch('http://localhost:8000/profile', {
+      const response = await fetch(PROFILE_URL, {
         method: 'DELETE',
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
+      
       if (!response.ok) throw new Error('Account deletion failed');
       logout();
       navigate('/register');

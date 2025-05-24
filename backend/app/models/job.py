@@ -1,16 +1,22 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
 from datetime import datetime
+from typing import List, Optional
+from bson import ObjectId
 
 class Job(BaseModel):
     id: Optional[str] = Field(alias="_id")
     title: str
-    description: str
     company_name: str
     location: str
-    experience_level: str
-    technologies: List[str]
-    created_at: Optional[datetime] = None
+    experience_level: Optional[str] = None
+    technologies: Optional[List[str]] = []
+    description: str
+    created_at: Optional[datetime]
 
     class Config:
-        allow_population_by_field_name = True
+        populate_by_name = True
+        arbitrary_types_allowed = True
+        json_encoders = {
+            ObjectId: str,
+            datetime: lambda dt: dt.isoformat()
+        }

@@ -1,11 +1,8 @@
-# Dockerfile בתוך frontend/
 FROM node:20 AS builder
 
 WORKDIR /app
-
 COPY app/package*.json ./
 RUN npm install
-
 COPY app ./
 RUN npm run build
 

@@ -12,6 +12,12 @@ import {
 import JobCard from '../components/JobCard';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import {
+  PROFILE_URL,
+  FAVORITES_URL,
+  JOBS_URL,
+} from '../config/apiRoutes';
+
 
 type Job = {
   _id: string;
@@ -36,7 +42,7 @@ const DashboardPage: React.FC = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const profileRes = await fetch('http://localhost:8000/profile', {
+        const profileRes = await fetch(PROFILE_URL, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const profileData = await profileRes.json();
@@ -44,12 +50,15 @@ const DashboardPage: React.FC = () => {
           setUsername(profileData.data.username || '');
         }
 
-        const favRes = await fetch('http://localhost:8000/favorites', {
+        const favRes = await fetch(FAVORITES_URL, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const favData = await favRes.json();
 
-        const jobsRes = await fetch('http://localhost:8000/jobs');
+        const jobsRes = await fetch(JOBS_URL, {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
         const jobsData = await jobsRes.json();
 
         if (!favRes.ok || !jobsRes.ok) {

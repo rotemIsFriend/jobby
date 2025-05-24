@@ -7,7 +7,7 @@ from app.db.mongo import db
 from app.db.jobs_handler import JobsHandler
 from app.models.job import Job
 from app.core.exceptions import AppException
-from app.core.response import create_response
+from app.core.response import create_response, ResponseModel
 
 router = APIRouter()
 jobs_handler = JobsHandler(db)
@@ -17,7 +17,7 @@ FAVORITES_RETRIEVED = "Favorite jobs retrieved successfully"
 JOB_ADDED_TO_FAVORITES = "Job added to favorites"
 JOB_REMOVED_FROM_FAVORITES = "Job removed from favorites"
 
-@router.get("/favorites", response_model=List[Job])
+@router.get("/favorites", response_model=ResponseModel[List[Job]])
 async def get_saved_jobs(
     skip: int = Query(0, ge=0),
     limit: int = Query(20, gt=0, le=100),
@@ -25,7 +25,7 @@ async def get_saved_jobs(
 ):
     try:
         jobs = await jobs_handler.get_saved_jobs_for_user(user_id, skip=skip, limit=limit)
-        return create_response(jobs, message=FAVORITES_RETRIEVED)
+        return create_response(jobs, message="Favorite jobs retrieved successfully")
     except InvalidId:
         raise AppException.invalid_id_exception()
     except Exception as e:

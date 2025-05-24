@@ -10,6 +10,7 @@ import {
   Paper,
 } from '@mui/material';
 import { useParams, useNavigate } from 'react-router-dom';
+import { JOB_DETAILS_URL } from '../config/apiRoutes';
 
 type Job = {
   _id: string;
@@ -32,7 +33,7 @@ const JobDetailsPage: React.FC = () => {
   useEffect(() => {
     const fetchJob = async () => {
       try {
-        const response = await fetch(`http://localhost:8000/jobs/${id}`);
+        const response = await fetch(JOB_DETAILS_URL(id!));
         const data = await response.json();
         if (!response.ok) throw new Error(data.detail || 'Failed to load job');
         setJob(data.data);

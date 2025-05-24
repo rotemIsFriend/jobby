@@ -7,7 +7,7 @@ from app.services.auth_dependency import get_current_user
 from app.db.mongo import db
 from app.db.jobs_handler import JobsHandler
 from app.core.exceptions import AppException
-from app.core.response import create_response
+from app.core.response import create_response, ResponseModel
 
 router = APIRouter()
 jobs_handler = JobsHandler(db)
@@ -17,7 +17,7 @@ JOBS_RETRIEVED = "Jobs retrieved successfully"
 JOB_RETRIEVED = "Job retrieved successfully"
 FILTERED_JOBS_RETRIEVED = "Filtered jobs retrieved successfully"
 
-@router.get("/jobs", response_model=List[Job])
+@router.get("/jobs", response_model=ResponseModel[List[Job]])
 async def get_all_jobs(
     skip: int = Query(0, ge=0),
     limit: int = Query(20, gt=0, le=100),
@@ -26,7 +26,7 @@ async def get_all_jobs(
     jobs = await jobs_handler.get_all_jobs(skip=skip, limit=limit)
     return create_response(jobs, message=JOBS_RETRIEVED)
 
-@router.get("/jobs/{job_id}", response_model=Job)
+@router.get("/jobs/{job_id}", response_model=ResponseModel[Job])
 async def get_job_by_id(
     job_id: str = Path(...),
     user_id: str = Depends(get_current_user)
@@ -39,7 +39,7 @@ async def get_job_by_id(
     except InvalidId:
         raise AppException.invalid_id_exception()
 
-@router.get("/jobs/filter", response_model=List[Job])
+@router.get("/jobs/filter", response_model=ResponseModel[List[Job]])
 async def filter_jobs(
     location: Optional[str] = None,
     experience_level: Optional[str] = None,

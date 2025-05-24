@@ -10,6 +10,8 @@ import {
 } from '@mui/material';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { REGISTER_URL } from '../config/apiRoutes';
+
 
 const RegisterPage: React.FC = () => {
   const [username, setUsername] = useState('');
@@ -22,7 +24,7 @@ const RegisterPage: React.FC = () => {
   const handleRegister = async () => {
     try {
       setError('');
-      const response = await fetch('http://localhost:8000/register', {
+      const response = await fetch(REGISTER_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, email, password }),

@@ -10,6 +10,7 @@ import {
 } from '@mui/material';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { LOGIN_URL } from '../config/apiRoutes';
 
 const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -21,11 +22,12 @@ const LoginPage: React.FC = () => {
   const handleLogin = async () => {
     try {
       setError('');
-      const response = await fetch('http://localhost:8000/login', {
+      const response = await fetch(LOGIN_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
+      
 
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || 'Login failed');

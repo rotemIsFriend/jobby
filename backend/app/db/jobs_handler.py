@@ -5,6 +5,7 @@ from bson.errors import InvalidId
 from app.core.exceptions import AppException
 from app.db.user_handler import UserHandler
 from pymongo import DESCENDING
+from app.models.job import Job
 
 RECENT_JOBS_QUERY = {
     "find": {},
@@ -14,16 +15,13 @@ RECENT_JOBS_QUERY = {
 
 class JobsHandler:
     def __init__(self, db: AsyncIOMotorDatabase):
+        self.db = db
         self.collection = db["jobs"]
 
-    async def get_all_jobs(self, skip: int = 0, limit: int = 20) -> List[dict]:
-        return (
-            await self.collection
-            .find()
-            .skip(skip)
-            .limit(limit)
-            .to_list(length=limit)
-        )
+    async def get_all_jobs(self, skip: int = 0, limit: int = 100):
+        cursor = self.db.jobs.find().sort("created_at", -1).skip(skip).limit(limit)
+        jobs = await cursor.to_list(length=limit)
+        return [Job(**job) for job in jobs]
 
 
     async def get_job_by_id(self, job_id: str) -> Optional[Dict[str, Any]]:
@@ -37,14 +35,12 @@ class JobsHandler:
         self, 
         query: dict, 
         skip: int = 0, 
-        limit: int = 20) -> List[dict]:
-        return (
-            await self.collection
-            .find(query)
-            .skip(skip)
-            .limit(limit)
-            .to_list(length=limit)
-    )
+        limit: int = 20,
+        sort: Optional[List[tuple]] = None) -> List[dict]:
+        cursor = self.collection.find(query)
+        if sort:
+            cursor = cursor.sort(sort)
+        return await cursor.skip(skip).limit(limit).to_list(length=limit)
 
     async def get_saved_jobs_for_user(
         self, 
@@ -52,6 +48,8 @@ class JobsHandler:
         skip: int = 0, 
         limit: int = 20) -> List[Dict[str, Any]]:
         user = await self.db["users"].find_one({"_id": ObjectId(user_id)})
+        if not ObjectId.is_valid(user_id):
+            raise AppException.invalid_id_exception()
         if not user or "saved_jobs" not in user:
             return []
 
