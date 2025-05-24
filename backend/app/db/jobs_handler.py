@@ -21,7 +21,19 @@ class JobsHandler:
     async def get_all_jobs(self, skip: int = 0, limit: int = 100):
         cursor = self.db.jobs.find().sort("created_at", -1).skip(skip).limit(limit)
         jobs = await cursor.to_list(length=limit)
-        return [Job(**job) for job in jobs]
+
+        def normalize_id(doc):
+            if '_id' in doc and isinstance(doc['_id'], ObjectId):
+                doc['_id'] = str(doc['_id'])
+            return doc
+
+        clean_jobs = []
+        for job in jobs:
+            try:
+                clean_jobs.append(Job(**normalize_id(job)))
+            except Exception as e:
+                print(f"⚠️ Skipped malformed job {job.get('_id')}: {e}")
+        return clean_jobs
 
 
     async def get_job_by_id(self, job_id: str) -> Optional[Dict[str, Any]]:

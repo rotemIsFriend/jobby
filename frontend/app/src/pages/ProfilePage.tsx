@@ -11,6 +11,7 @@ import {
 } from '@mui/material';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import apiBase from '../config/apiBase';
 import { PROFILE_URL } from '../config/apiRoutes';
 
 const ProfilePage: React.FC = () => {
@@ -24,18 +25,14 @@ const ProfilePage: React.FC = () => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const response = await fetch(PROFILE_URL, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+        const res = await apiBase.get(PROFILE_URL, {
+          headers: { Authorization: `Bearer ${token}` },
         });
-        
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.detail || 'Failed to fetch profile');
-        setEmail(data.data.email || '');
-        setUsername(data.data.username || '');
+        const data = res.data?.data;
+        setEmail(data.email || '');
+        setUsername(data.username || '');
       } catch (err: any) {
-        setError(err.message);
+        setError(err.response?.data?.detail || err.message || 'Failed to fetch profile');
       }
     };
 
@@ -46,37 +43,29 @@ const ProfilePage: React.FC = () => {
     try {
       setError('');
       setSuccess('');
-      const response = await fetch(PROFILE_URL, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ email, username }),
-      });
-      
-      if (!response.ok) throw new Error('Update failed');
+      await apiBase.patch(
+        PROFILE_URL,
+        { email, username },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
       setSuccess('Profile updated successfully');
     } catch (err: any) {
-      setError(err.message);
+      setError(err.response?.data?.detail || err.message || 'Update failed');
     }
   };
 
   const handleDelete = async () => {
     try {
       setError('');
-      const response = await fetch(PROFILE_URL, {
-        method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      await apiBase.delete(PROFILE_URL, {
+        headers: { Authorization: `Bearer ${token}` },
       });
-      
-      if (!response.ok) throw new Error('Account deletion failed');
       logout();
       navigate('/register');
     } catch (err: any) {
-      setError(err.message);
+      setError(err.response?.data?.detail || err.message || 'Account deletion failed');
     }
   };
 

@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import auth, users, jobs, favorites, dashboard
+from app.routers import auth, users, jobs, favorites, dashboard, interview_chat
 from app.services.job_importer import JobImporter
 
 app = FastAPI()
@@ -19,6 +19,9 @@ app.include_router(users.router, prefix="/users", tags=["Users"])
 app.include_router(jobs.router, tags=["Jobs"])
 app.include_router(favorites.router, tags=["Favorites"])
 app.include_router(dashboard.router, tags=["Dashboard"])
+app.include_router(interview_chat.router)
+
+
 
 # Import jobs automatically on server startup
 @app.on_event("startup")

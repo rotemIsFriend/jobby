@@ -13,11 +13,15 @@ import AppNavBar from './components/AppNavBar';
 import { useAuth } from './context/AuthContext';
 
 function App() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <div>Loading...</div>; // אפשר להחליף ל־<CircularProgress /> או SplashScreen בעתיד
+  }
 
   return (
     <>
-      <AppNavBar />
+      {isAuthenticated && <AppNavBar />}
       <Routes>
         <Route
           path="/"

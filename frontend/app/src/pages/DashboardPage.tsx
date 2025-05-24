@@ -9,15 +9,17 @@ import {
   Alert,
   Paper,
 } from '@mui/material';
+import DashboardWelcome from '../components/DashboardWelcome';
 import JobCard from '../components/JobCard';
+import InterviewAssistant from '../components/InterviewAssistant';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import apiBase from '../config/apiBase';
 import {
   PROFILE_URL,
   FAVORITES_URL,
   JOBS_URL,
 } from '../config/apiRoutes';
-
 
 type Job = {
   _id: string;
@@ -42,33 +44,22 @@ const DashboardPage: React.FC = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const profileRes = await fetch(PROFILE_URL, {
+        const profileRes = await apiBase.get(PROFILE_URL, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        const profileData = await profileRes.json();
-        if (profileRes.ok) {
-          setUsername(profileData.data.username || '');
-        }
+        setUsername(profileRes.data?.data?.username || '');
 
-        const favRes = await fetch(FAVORITES_URL, {
+        const favRes = await apiBase.get(FAVORITES_URL, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        const favData = await favRes.json();
+        const jobsRes = await apiBase.get(JOBS_URL, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
 
-        const jobsRes = await fetch(JOBS_URL, {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        );
-        const jobsData = await jobsRes.json();
-
-        if (!favRes.ok || !jobsRes.ok) {
-          throw new Error(favData.detail || jobsData.detail || 'Failed to fetch data');
-        }
-
-        setFavorites(favData.data.slice(0, 3));
-        setLatestJobs(jobsData.data.slice(0, 3));
+        setFavorites(favRes.data?.data?.slice(0, 3) || []);
+        setLatestJobs(jobsRes.data?.data?.slice(0, 3) || []);
       } catch (err: any) {
-        setError(err.message);
+        setError(err.response?.data?.detail || err.message || 'Failed to fetch data');
       } finally {
         setLoading(false);
       }
@@ -83,21 +74,8 @@ const DashboardPage: React.FC = () => {
 
   return (
     <Container maxWidth="lg" sx={{ mt: 4 }}>
-      <Paper elevation={3} sx={{ p: 4, mb: 4 }}>
-        <Stack spacing={1}>
-          <Typography variant="h4" fontWeight={600}>
-            Welcome back, {username} 👋
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Here at <strong>Jobby</strong>, you can:
-            <ul style={{ marginTop: 8 }}>
-              <li>⭐ Save jobs for later and organize your favorites</li>
-              <li>🧠 Use our smart AI chatbot to prepare for interviews</li>
-              <li>💼 Explore new opportunities tailored to your profile</li>
-            </ul>
-          </Typography>
-        </Stack>
-      </Paper>
+
+      <DashboardWelcome username={username} />
 
       {loading && <CircularProgress />}
       {error && <Alert severity="error">{error}</Alert>}
@@ -111,7 +89,7 @@ const DashboardPage: React.FC = () => {
           </Stack>
           <Grid container spacing={3}>
             {favorites.map((job) => (
-              <Grid size= {{xs: 12, sm: 6, md: 4}} key={job._id}>
+              <Grid size={{ xs: 12, sm: 6, md: 4 }} key={job._id}>
                 <JobCard job={job} onDetailsClick={handleDetailsClick} />
               </Grid>
             ))}
@@ -126,11 +104,16 @@ const DashboardPage: React.FC = () => {
           </Stack>
           <Grid container spacing={3}>
             {latestJobs.map((job) => (
-              <Grid size= {{xs: 12, sm: 6, md: 4}} key={job._id}>
+              <Grid size={{ xs: 12, sm: 6, md: 4 }} key={job._id}>
                 <JobCard job={job} onDetailsClick={handleDetailsClick} />
               </Grid>
             ))}
           </Grid>
+        </section>
+
+        {/* Interview Assistant Section */}
+        <section>
+          <InterviewAssistant />
         </section>
       </Stack>
     </Container>

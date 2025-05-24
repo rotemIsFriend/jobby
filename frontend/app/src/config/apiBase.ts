@@ -1,3 +1,18 @@
-const API_BASE = 'http://localhost:8000';
+import axios from "axios";
 
-export default API_BASE;
+const apiBase = axios.create({
+  baseURL: "http://localhost:8000",
+});
+
+
+apiBase.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem("token");
+    }
+    return Promise.reject(error);
+  }
+);
+
+export default apiBase;

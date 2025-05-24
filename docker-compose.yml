@@ -14,6 +14,16 @@ services:
     environment:
       - MONGO_URI=mongodb://mongo:27017
 
+  llm-service:
+    build:
+      context: ./llm_service
+    container_name: jobby-llm
+    ports:
+      - "8001:8001"
+    env_file:
+      - ./llm_service/.env
+    restart: unless-stopped
+
   frontend:
     build: ./frontend
     container_name: jobby-frontend
