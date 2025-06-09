@@ -8,6 +8,7 @@ import {
   Button,
   Box,
 } from '@mui/material';
+import FavoriteButton from "./FavoriteButton";
 
 type JobCardProps = {
   job: {
@@ -44,14 +45,19 @@ const JobCard: React.FC<JobCardProps> = ({ job, onDetailsClick }) => {
           <Typography variant="caption" color="text.secondary">
             Posted: {new Date(job.created_at).toLocaleDateString()}
           </Typography>
-          <Button
-            variant="outlined"
-            size="small"
-            onClick={() => onDetailsClick(job._id)}
-          >
-            Details
-          </Button>
+
+          <Box display="flex" alignItems="center" gap={1}>
+            <FavoriteButton jobId={job._id} />
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={() => onDetailsClick(job._id)}
+            >
+              Details
+            </Button>
+          </Box>
         </Box>
+
       </CardContent>
     </Card>
   );

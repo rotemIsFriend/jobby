@@ -1,13 +1,14 @@
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List
 from bson import ObjectId
-from backend.app.services.auth_dependency import get_current_user
-from backend.app.db.mongo import db
-from .llm import call_openai
-from backend.app.models.job import Job
+from motor.motor_asyncio import AsyncIOMotorClient
+from llm import call_openai
 
 app = FastAPI()
+
+client = AsyncIOMotorClient("mongodb://mongodb:27017")
+db = client["jobby"]
 
 
 class ChatRequest(BaseModel):
@@ -15,8 +16,8 @@ class ChatRequest(BaseModel):
     user_message: str
 
 
-@app.get("/favorites/jobs", response_model=List[Job])
-async def get_favorite_jobs(user_id: str = Depends(get_current_user)):
+@app.get("/favorites/jobs", response_model=List[dict])
+async def get_favorite_jobs(user_id: str):
     user = await db["users"].find_one({"_id": ObjectId(user_id)})
     if not user or "favorite_jobs" not in user:
         return []
@@ -29,7 +30,7 @@ async def get_favorite_jobs(user_id: str = Depends(get_current_user)):
 
 
 @app.post("/interview")
-async def interview(request: ChatRequest, user_id: str = Depends(get_current_user)):
+async def interview(request: ChatRequest):
     job = await db["jobs"].find_one({"_id": ObjectId(request.job_id)})
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")

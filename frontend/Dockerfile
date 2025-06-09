@@ -1,14 +1,22 @@
 FROM node:20 AS builder
-
 WORKDIR /app
-COPY app/package*.json ./
+
+# העתקת קבצי package
+COPY app/package.json app/package-lock.json ./
 RUN npm install
+
+# העתקת כל האפליקציה
 COPY app ./
 RUN npm run build
 
-FROM node:20
-WORKDIR /app
-RUN npm install -g serve
-COPY --from=builder /app/build ./build
-EXPOSE 3000
-CMD ["serve", "-s", "build", "-l", "3000"]
+# שלב nginx
+FROM nginx:alpine
+
+# העתקת קבצי React הבנויים
+COPY --from=builder /app/build /usr/share/nginx/html
+
+# הגדרת nginx שתומכת ב-React routes
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]

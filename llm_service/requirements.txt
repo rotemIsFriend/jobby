@@ -1,3 +1,6 @@
 fastapi
 openai
 uvicorn
+pymongo
+motor
+pydantic

@@ -4,7 +4,8 @@ import App from './App';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider, CssBaseline } from '@mui/material';
-import theme from './theme';
+import { ColorModeProvider } from './context/ColorModeContext';
+import theme from './theme/theme';
 
 const root = ReactDOM.createRoot(document.getElementById('root')!);
 
@@ -12,10 +13,9 @@ root.render(
   <React.StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <ThemeProvider theme={theme}>
-          <CssBaseline /> {/* אפס עיצוב מובנה */}
+        <ColorModeProvider>
           <App />
-        </ThemeProvider>
+        </ColorModeProvider>
       </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>

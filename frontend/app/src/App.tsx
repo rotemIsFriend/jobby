@@ -1,8 +1,7 @@
-import React from 'react';
-import { Navigate, Routes, Route } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Navigate, Routes, Route, useNavigate } from 'react-router-dom';
 
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
+import LoginRegisterPage from './pages/LoginRegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import ProfilePage from './pages/ProfilePage';
 import JobsPage from './pages/JobsPage';
@@ -12,11 +11,19 @@ import ProtectedRoute from './components/ProtectedRoute';
 import AppNavBar from './components/AppNavBar';
 import { useAuth } from './context/AuthContext';
 
+import { setupInterceptors } from './services/setupInterceptors';
+
+
 function App() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, logout } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    setupInterceptors(logout, navigate);
+  }, [logout, navigate]);
 
   if (isLoading) {
-    return <div>Loading...</div>; // אפשר להחליף ל־<CircularProgress /> או SplashScreen בעתיד
+    return <div>Loading...</div>;
   }
 
   return (
@@ -27,10 +34,8 @@ function App() {
           path="/"
           element={<Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />}
         />
-
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-
+        <Route path="/login" element={<LoginRegisterPage />} />
+        <Route path="/register" element={<Navigate to="/login" replace />} />
         <Route
           path="/dashboard"
           element={

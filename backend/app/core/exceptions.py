@@ -40,6 +40,14 @@ class AppException(Exception):
             status_code=status.HTTP_409_CONFLICT,
             detail="This email is already associated with another account."
         )
+    
+    @staticmethod
+    def username_already_exists_exception():
+        return HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This username is already taken."
+        )
+
 
     @staticmethod
     def invalid_update_payload_exception():

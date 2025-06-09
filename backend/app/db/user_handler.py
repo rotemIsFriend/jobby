@@ -15,6 +15,7 @@ class UserHandler:
             result = await self.collection.insert_one(user_data)
             return {
                 "id": str(result.inserted_id),
+                "full_name": user_data["full_name"],
                 "email": user_data["email"],
                 "username": user_data["username"]
             }   

@@ -4,7 +4,8 @@ from bson import ObjectId
 
 
 class UserCreate(BaseModel):
-    username: str
+    full_name: str = Field(..., min_length=2, max_length=50)
+    username: str = Field(..., min_length=3, max_length=30)
     email: EmailStr
     password: str
     favorite_jobs: Optional[List[str]] = []
@@ -24,6 +25,7 @@ class UserUpdate(BaseModel):
 
 class UserModel(BaseModel):
     id: Optional[str] = Field(alias="_id")
+    full_name: str
     username: str
     email: EmailStr
     password: str

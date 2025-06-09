@@ -23,9 +23,9 @@ app.include_router(interview_chat.router)
 
 
 
-# Import jobs automatically on server startup
+""" # Import jobs automatically on server startup
 @app.on_event("startup")
 async def import_jobs_once_on_startup():
     importer = JobImporter()
     result = await importer.import_jobs_from_remotive()
-    print(f"\n✅ Jobs import completed: {result['added']} added, {result['skipped']} skipped\n")
+    print(f"\n✅ Jobs import completed: {result['added']} added, {result['skipped']} skipped\n") """

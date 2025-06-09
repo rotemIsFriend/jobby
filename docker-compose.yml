@@ -25,12 +25,15 @@ services:
     restart: unless-stopped
 
   frontend:
-    build: ./frontend
-    container_name: jobby-frontend
-    ports:
-      - "3000:3000"
-    depends_on:
-      - backend
+     build:
+       context: ./frontend
+       dockerfile: Dockerfile
+     ports:
+       - "3000:80"
+     depends_on:
+       - backend
+     container_name: jobby-frontend
+
 
   mongo:
     image: mongo:6

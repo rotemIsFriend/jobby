@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
+
 type AuthContextType = {
   token: string | null;
   login: (token: string) => void;
@@ -20,7 +21,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // טעינת הטוקן עם עליית האפליקציה
   useEffect(() => {
     const storedToken = localStorage.getItem('token');
     if (storedToken) {

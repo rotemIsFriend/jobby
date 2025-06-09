@@ -22,5 +22,5 @@
   },
   "include": [
     "src"
-  ]
+, "src/theme/theme.tsx", "src/theme/theme.dark.tsx"  ]
 }
