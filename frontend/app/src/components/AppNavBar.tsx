@@ -76,13 +76,12 @@ const AppNavBar: React.FC = () => {
         }}
       >
         <Toolbar sx={{ justifyContent: 'space-between' }}>
-          <Typography
-            variant="h6"
-            onClick={() => navigate('/')}
-            sx={{ cursor: 'pointer', fontWeight: 700 }}
+          <Box
+          onClick={() => navigate('/')}
+          sx={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}
           >
-            Jobby
-          </Typography>
+            <img src="/logo.svg" alt="Jobby Logo" style={{ height: 36 }} />
+            </Box>
 
           {isMobile ? (
             <IconButton color="inherit" onClick={() => setDrawerOpen(true)}>

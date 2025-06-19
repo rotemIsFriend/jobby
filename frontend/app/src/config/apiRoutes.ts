@@ -1,17 +1,16 @@
-import apiBase from "./apiBase";
+import apiBase from '../services/axiosInstance';
 
-// === כתובות בסיסיות ===
 export const REGISTER_URL = "/auth/register";
 export const LOGIN_URL = "/auth/login";
 export const PROFILE_URL = "/users/profile";
 export const DASHBOARD_URL = "/dashboard";
+export const DASHBOARD_STATS_URL = "/api/dashboard/stats";
 export const FAVORITES_URL = "/favorites";
 export const JOBS_URL = "/jobs";
 export const JOB_DETAILS_URL = (id: string) => `/jobs/${id}`;
 export const FILTERED_JOBS_URL = "/jobs/filter";
 export const INTERVIEW_CHAT_URL = "/chat/interview";
 
-// === קריאות API ===
 export const registerUser = async (payload: any) => {
   const res = await apiBase.post(REGISTER_URL, payload);
   return res.data;

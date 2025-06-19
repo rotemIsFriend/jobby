@@ -19,7 +19,7 @@ app.include_router(users.router, prefix="/users", tags=["Users"])
 app.include_router(jobs.router, tags=["Jobs"])
 app.include_router(favorites.router, tags=["Favorites"])
 app.include_router(dashboard.router, tags=["Dashboard"])
-app.include_router(interview_chat.router)
+app.include_router(interview_chat.router, prefix="", tags=["Interview"])
 
 
 

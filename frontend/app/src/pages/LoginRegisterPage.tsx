@@ -169,14 +169,9 @@ const LoginRegisterPage: React.FC = () => {
                 }}
               >
                 <Box textAlign="center">
-                  <Typography
-                    variant="h4"
-                    fontWeight={700}
-                    color="primary"
-                    sx={{ fontFamily: 'sans-serif', letterSpacing: 1 }}
-                  >
-                    JOBBY
-                  </Typography>
+                  <Box display="flex" justifyContent="center">
+                    <img src="/logo.svg" alt="Jobby Logo" style={{ height: 60 }} />
+                    </Box>
                   <Typography variant="subtitle2" color="textSecondary">
                     Your next remote job is just a click away
                   </Typography>
@@ -234,14 +229,9 @@ const LoginRegisterPage: React.FC = () => {
                 }}
               >
                 <Box textAlign="center">
-                  <Typography
-                    variant="h4"
-                    fontWeight={700}
-                    color="primary"
-                    sx={{ fontFamily: 'sans-serif', letterSpacing: 1 }}
-                  >
-                    JOBBY
-                  </Typography>
+                  <Box display="flex" justifyContent="center">
+                    <img src="/logo.svg" alt="Jobby Logo" style={{ height: 60 }} />
+                    </Box>
                   <Typography variant="subtitle2" color="textSecondary">
                     Your next remote job is just a click away
                   </Typography>
