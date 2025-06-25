@@ -16,6 +16,9 @@ import {
   Avatar,
   Fab,
   Tooltip,
+  Fade,
+  Slide,
+  Zoom,
 } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import {
@@ -26,212 +29,403 @@ import {
   ChevronRight,
   LocationOn,
   Psychology,
+  BookmarkBorder,
+  WorkOutline,
+  TrendingUpOutlined,
+  ScheduleOutlined,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useDashboard } from '../hooks/useDashboard';
 import { formatTimeAgo } from '../utils/dateUtils';
 import { Job } from '../utils/jobUtils';
+import DashboardWelcome from '../components/DashboardWelcome';
 import InterviewModal from '../components/InterviewModal';
 import { useInterview } from '../hooks/useInterview';
 
-// Stats Card Component
-const StatsCard: React.FC<{
+interface StatsCardProps {
   title: string;
   value: number;
   icon: React.ElementType;
   color?: 'primary' | 'secondary' | 'success' | 'warning';
-}> = ({ title, value, icon: Icon, color = 'primary' }) => {
+  delay?: number;
+}
+
+const StatsCard: React.FC<StatsCardProps> = ({ 
+  title, 
+  value, 
+  icon: Icon, 
+  color = 'primary',
+  delay = 0 
+}) => {
   const theme = useTheme();
   
+  const gradientColors = {
+    primary: `linear-gradient(135deg, ${theme.palette.primary.main}15, ${theme.palette.primary.main}08)`,
+    secondary: `linear-gradient(135deg, ${theme.palette.secondary.main}15, ${theme.palette.secondary.main}08)`,
+    success: `linear-gradient(135deg, ${theme.palette.success.main}15, ${theme.palette.success.main}08)`,
+    warning: `linear-gradient(135deg, ${theme.palette.warning.main}15, ${theme.palette.warning.main}08)`,
+  };
+  
   return (
-    <Card sx={{ 
-      backgroundColor: alpha(theme.palette[color].main, 0.05),
-      border: `1px solid ${alpha(theme.palette[color].main, 0.1)}`,
-      transition: 'all 0.2s ease-in-out',
-      '&:hover': {
-        transform: 'translateY(-2px)',
-        boxShadow: theme.shadows[4],
-      }
-    }}>
-      <CardContent>
-        <Box display="flex" alignItems="center" justifyContent="space-between">
-          <Box>
-            <Typography variant="h4" fontWeight={700} color={`${color}.main`}>
-              {value}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {title}
-            </Typography>
+    <Slide direction="up" in timeout={600 + delay * 100}>
+      <Card 
+        elevation={0}
+        sx={{ 
+          background: gradientColors[color],
+          border: `1px solid ${alpha(theme.palette[color].main, 0.12)}`,
+          borderRadius: 3,
+          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+          position: 'relative',
+          overflow: 'hidden',
+          '&:hover': {
+            transform: 'translateY(-4px)',
+            boxShadow: `0 12px 40px ${alpha(theme.palette[color].main, 0.15)}`,
+            border: `1px solid ${alpha(theme.palette[color].main, 0.25)}`,
+          },
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: '3px',
+            background: `linear-gradient(90deg, ${theme.palette[color].main}, ${theme.palette[color].light})`,
+            borderRadius: '3px 3px 0 0',
+          }
+        }}
+      >
+        <CardContent sx={{ p: 3 }}>
+          <Box display="flex" alignItems="center" justifyContent="space-between">
+            <Box>
+              <Typography 
+                variant="h3" 
+                fontWeight={800} 
+                color={`${color}.main`}
+                sx={{ 
+                  fontSize: { xs: '2rem', md: '2.5rem' },
+                  lineHeight: 1,
+                  mb: 0.5
+                }}
+              >
+                {value}
+              </Typography>
+              <Typography 
+                variant="body2" 
+                color="text.secondary"
+                fontWeight={500}
+                sx={{ fontSize: '0.875rem' }}
+              >
+                {title}
+              </Typography>
+            </Box>
+            <Box sx={{ 
+              p: 2, 
+              borderRadius: 2.5, 
+              background: `linear-gradient(135deg, ${alpha(theme.palette[color].main, 0.1)}, ${alpha(theme.palette[color].main, 0.05)})`,
+              backdropFilter: 'blur(10px)',
+              border: `1px solid ${alpha(theme.palette[color].main, 0.1)}`,
+              transition: 'all 0.3s ease',
+            }}>
+              <Icon 
+                sx={{ 
+                  color: theme.palette[color].main,
+                  fontSize: 28,
+                  filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.1))'
+                }} 
+              />
+            </Box>
           </Box>
-          <Box sx={{ 
-            p: 1.5, 
-            borderRadius: 2, 
-            backgroundColor: alpha(theme.palette[color].main, 0.1) 
-          }}>
-            <Icon color={color} />
-          </Box>
-        </Box>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </Slide>
   );
 };
 
-// Job Card Component
-const JobCard: React.FC<{
+interface JobCardProps {
   job: Job;
   onDetailsClick: (id: string) => void;
-}> = ({ job, onDetailsClick }) => {
+  delay?: number;
+}
+
+const JobCard: React.FC<JobCardProps> = ({ job, onDetailsClick, delay = 0 }) => {
   const theme = useTheme();
   
   return (
-    <Card 
-      sx={{ 
-        backgroundColor: alpha(theme.palette.primary.main, 0.02),
-        border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`,
-        transition: 'all 0.2s ease-in-out',
-        '&:hover': {
-          backgroundColor: alpha(theme.palette.primary.main, 0.05),
-          transform: 'translateY(-2px)',
-          boxShadow: theme.shadows[4],
-        }
-      }}
-    >
-      <CardContent sx={{ p: 3 }}>
-        <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={2}>
-          <Box display="flex" alignItems="center" gap={2}>
+    <Fade in timeout={600 + delay * 100}>
+      <Card 
+        elevation={0}
+        sx={{ 
+          background: `linear-gradient(135deg, ${alpha(theme.palette.background.paper, 0.8)}, ${alpha(theme.palette.background.paper, 0.95)})`,
+          border: `1px solid ${alpha(theme.palette.divider, 0.08)}`,
+          borderRadius: 3,
+          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+          backdropFilter: 'blur(10px)',
+          position: 'relative',
+          overflow: 'hidden',
+          '&:hover': {
+            transform: 'translateY(-2px)',
+            boxShadow: `0 8px 32px ${alpha(theme.palette.primary.main, 0.12)}`,
+            border: `1px solid ${alpha(theme.palette.primary.main, 0.2)}`,
+            '& .job-card-button': {
+              transform: 'translateX(4px)',
+            }
+          },
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: '2px',
+            background: `linear-gradient(90deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+            borderRadius: '3px 3px 0 0',
+          }
+        }}
+      >
+        <CardContent sx={{ p: 3 }}>
+          <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={2.5}>
+            <Box display="flex" alignItems="center" gap={2}>
+              <Avatar 
+                sx={{ 
+                  width: 48, 
+                  height: 48,
+                  background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
+                  fontSize: '18px',
+                  fontWeight: 600,
+                  boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.3)}`,
+                }}
+              >
+                {job.company_name.charAt(0).toUpperCase()}
+              </Avatar>
+              <Box>
+                <Typography 
+                  variant="h6" 
+                  fontWeight={600}
+                  sx={{ 
+                    fontSize: '1.1rem',
+                    color: theme.palette.text.primary,
+                    mb: 0.5
+                  }}
+                >
+                  {job.title}
+                </Typography>
+                <Typography 
+                  variant="body2" 
+                  color="text.secondary"
+                  fontWeight={500}
+                  sx={{ mb: 0.5 }}
+                >
+                  {job.company_name}
+                </Typography>
+                <Typography 
+                  variant="caption" 
+                  color="text.secondary" 
+                  display="flex" 
+                  alignItems="center" 
+                  gap={0.5}
+                  sx={{ fontWeight: 500 }}
+                >
+                  <LocationOn sx={{ fontSize: 14, color: theme.palette.primary.main }} />
+                  {job.location}
+                </Typography>
+              </Box>
+            </Box>
+          </Box>
+          
+          <Stack direction="row" spacing={1} mb={3} flexWrap="wrap" useFlexGap>
+            {job.technologies.slice(0, 3).map((tech, index) => (
+              <Chip 
+                key={index} 
+                label={tech} 
+                size="small" 
+                variant="outlined"
+                sx={{ 
+                  fontSize: '0.75rem', 
+                  height: 28,
+                  fontWeight: 500,
+                  borderColor: alpha(theme.palette.primary.main, 0.3),
+                  color: theme.palette.primary.main,
+                  backgroundColor: alpha(theme.palette.primary.main, 0.05),
+                  '&:hover': {
+                    backgroundColor: alpha(theme.palette.primary.main, 0.1),
+                    borderColor: theme.palette.primary.main,
+                  }
+                }}
+              />
+            ))}
+          </Stack>
+          
+          <Button 
+            variant="outlined" 
+            size="medium"
+            className="job-card-button"
+            onClick={() => onDetailsClick(job._id)}
+            sx={{ 
+              borderRadius: 2,
+              fontWeight: 600,
+              textTransform: 'none',
+              px: 3,
+              py: 1,
+              transition: 'all 0.3s ease',
+              border: `1px solid ${alpha(theme.palette.primary.main, 0.3)}`,
+              color: theme.palette.primary.main,
+              '&:hover': {
+                backgroundColor: theme.palette.primary.main,
+                color: theme.palette.primary.contrastText,
+                boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.3)}`,
+              }
+            }}
+          >
+            View Details
+          </Button>
+        </CardContent>
+      </Card>
+    </Fade>
+  );
+};
+
+interface SmallJobCardProps {
+  job: Job;
+  onDetailsClick: (id: string) => void;
+  delay?: number;
+}
+
+const SmallJobCard: React.FC<SmallJobCardProps> = ({ job, onDetailsClick, delay = 0 }) => {
+  const theme = useTheme();
+  
+  return (
+    <Slide direction="left" in timeout={600 + delay * 100}>
+      <Card 
+        elevation={0}
+        sx={{ 
+          background: `linear-gradient(135deg, ${alpha(theme.palette.background.paper, 0.8)}, ${alpha(theme.palette.background.paper, 0.95)})`,
+          border: `1px solid ${alpha(theme.palette.divider, 0.08)}`,
+          borderRadius: 2.5,
+          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+          cursor: 'pointer',
+          position: 'relative',
+          overflow: 'hidden',
+          '&:hover': {
+            transform: 'translateX(4px)',
+            boxShadow: `0 6px 24px ${alpha(theme.palette.primary.main, 0.12)}`,
+            border: `1px solid ${alpha(theme.palette.primary.main, 0.2)}`,
+          },
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: '3px',
+            background: `linear-gradient(180deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+            borderRadius: '0 3px 3px 0',
+          }
+        }}
+        onClick={() => onDetailsClick(job._id)}
+      >
+        <CardContent sx={{ p: 2.5 }}>
+          <Box display="flex" alignItems="center" gap={2} mb={1.5}>
             <Avatar 
               sx={{ 
-                width: 40, 
-                height: 40,
-                backgroundColor: theme.palette.primary.main,
-                fontSize: '16px'
+                width: 36, 
+                height: 36,
+                background: `linear-gradient(135deg, ${theme.palette.secondary.main}, ${theme.palette.secondary.dark})`,
+                fontSize: '14px',
+                fontWeight: 600,
+                boxShadow: `0 3px 8px ${alpha(theme.palette.secondary.main, 0.3)}`,
               }}
             >
-              {job.company_name.charAt(0)}
+              {job.company_name.charAt(0).toUpperCase()}
             </Avatar>
-            <Box>
-              <Typography variant="h6" fontWeight={600}>
+            <Box flex={1} minWidth={0}>
+              <Typography 
+                variant="body2" 
+                fontWeight={600} 
+                noWrap
+                sx={{ 
+                  fontSize: '0.9rem',
+                  color: theme.palette.text.primary,
+                  mb: 0.25
+                }}
+              >
                 {job.title}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography 
+                variant="caption" 
+                color="text.secondary" 
+                noWrap
+                sx={{ fontWeight: 500 }}
+              >
                 {job.company_name}
-              </Typography>
-              <Typography variant="caption" color="text.secondary" display="flex" alignItems="center" gap={0.5}>
-                <LocationOn sx={{ fontSize: 12 }} />
-                {job.location}
               </Typography>
             </Box>
           </Box>
-        </Box>
-        
-        <Stack direction="row" spacing={1} mb={2} flexWrap="wrap">
-          {job.technologies.slice(0, 3).map((tech, index) => (
-            <Chip 
-              key={index} 
-              label={tech} 
-              size="small" 
-              variant="outlined"
-              sx={{ fontSize: '12px', height: 24 }}
-            />
-          ))}
-        </Stack>
-        
-        <Button 
-          variant="outlined" 
-          size="small" 
-          onClick={() => onDetailsClick(job._id)}
-          sx={{ borderRadius: 2 }}
-        >
-          View Details
-        </Button>
-      </CardContent>
-    </Card>
+          
+          <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+            {job.technologies.slice(0, 2).map((tech, index) => (
+              <Chip 
+                key={index} 
+                label={tech} 
+                size="small" 
+                variant="outlined"
+                sx={{ 
+                  fontSize: '0.7rem', 
+                  height: 22,
+                  fontWeight: 500,
+                  borderColor: alpha(theme.palette.secondary.main, 0.3),
+                  color: theme.palette.secondary.main,
+                  backgroundColor: alpha(theme.palette.secondary.main, 0.05),
+                }}
+              />
+            ))}
+          </Stack>
+        </CardContent>
+      </Card>
+    </Slide>
   );
 };
 
-// Small Job Card Component for Recommendations
-const SmallJobCard: React.FC<{
-  job: Job;
-  onDetailsClick: (id: string) => void;
-}> = ({ job, onDetailsClick }) => {
-  const theme = useTheme();
-  
-  return (
-    <Card 
-      sx={{ 
-        backgroundColor: alpha(theme.palette.primary.main, 0.02),
-        border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`,
-        transition: 'all 0.2s ease-in-out',
-        cursor: 'pointer',
-        '&:hover': {
-          backgroundColor: alpha(theme.palette.primary.main, 0.05),
-          transform: 'translateY(-1px)',
-          boxShadow: theme.shadows[2],
-        }
-      }}
-      onClick={() => onDetailsClick(job._id)}
-    >
-      <CardContent sx={{ p: 2 }}>
-        <Box display="flex" alignItems="center" gap={1.5} mb={1}>
-          <Avatar 
-            sx={{ 
-              width: 32, 
-              height: 32,
-              backgroundColor: theme.palette.secondary.main,
-              fontSize: '14px'
-            }}
-          >
-            {job.company_name.charAt(0)}
-          </Avatar>
-          <Box flex={1}>
-            <Typography variant="body2" fontWeight={600} noWrap>
-              {job.title}
-            </Typography>
-            <Typography variant="caption" color="text.secondary" noWrap>
-              {job.company_name}
-            </Typography>
-          </Box>
-        </Box>
-        
-        <Stack direction="row" spacing={0.5} flexWrap="wrap">
-          {job.technologies.slice(0, 2).map((tech, index) => (
-            <Chip 
-              key={index} 
-              label={tech} 
-              size="small" 
-              variant="outlined"
-              sx={{ fontSize: '10px', height: 18 }}
-            />
-          ))}
-        </Stack>
-      </CardContent>
-    </Card>
-  );
-};
-
-// Circular Progress Chart Component
-const CircularProgressWithLabel: React.FC<{
+interface CircularProgressWithLabelProps {
   value: number;
   total: number;
   label: string;
-}> = ({ value, total, label }) => {
+}
+
+const CircularProgressWithLabel: React.FC<CircularProgressWithLabelProps> = ({ 
+  value, 
+  total, 
+  label 
+}) => {
   const theme = useTheme();
   const percentage = Math.min((value / total) * 100, 100);
   
   return (
     <Box position="relative" display="inline-flex" flexDirection="column" alignItems="center">
-      <CircularProgress
-        variant="determinate"
-        value={percentage}
-        size={120}
-        thickness={6}
-        sx={{
-          color: theme.palette.primary.main,
-          '& .MuiCircularProgress-circle': {
-            strokeLinecap: 'round',
-          },
-        }}
-      />
+      <Box position="relative">
+        <CircularProgress
+          variant="determinate"
+          value={100}
+          size={140}
+          thickness={3}
+          sx={{
+            color: alpha(theme.palette.primary.main, 0.1),
+            position: 'absolute',
+          }}
+        />
+        <CircularProgress
+          variant="determinate"
+          value={percentage}
+          size={140}
+          thickness={3}
+          sx={{
+            color: theme.palette.primary.main,
+            filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.1))',
+            '& .MuiCircularProgress-circle': {
+              strokeLinecap: 'round',
+            },
+          }}
+        />
+      </Box>
       <Box
         sx={{
           top: 0,
@@ -245,10 +439,21 @@ const CircularProgressWithLabel: React.FC<{
           flexDirection: 'column'
         }}
       >
-        <Typography variant="h6" component="div" color="primary" fontWeight={700}>
+        <Typography 
+          variant="h4" 
+          component="div" 
+          color="primary" 
+          fontWeight={800}
+          sx={{ fontSize: '1.8rem', lineHeight: 1 }}
+        >
           {value}
         </Typography>
-        <Typography variant="caption" color="text.secondary">
+        <Typography 
+          variant="caption" 
+          color="text.secondary"
+          fontWeight={500}
+          sx={{ fontSize: '0.75rem', mt: 0.5 }}
+        >
           {label}
         </Typography>
       </Box>
@@ -269,7 +474,6 @@ const DashboardPage: React.FC = () => {
     error
   } = useDashboard();
 
-  // Interview functionality
   const [interviewModalOpen, setInterviewModalOpen] = useState(false);
   const {
     jobs: interviewJobs,
@@ -284,7 +488,6 @@ const DashboardPage: React.FC = () => {
     navigate(`/jobs/${id}`);
   };
 
-  // Interview handlers
   const handleOpenInterviewModal = () => {
     setInterviewModalOpen(true);
     clearInterviewError();
@@ -295,424 +498,669 @@ const DashboardPage: React.FC = () => {
   };
 
   const handleStartInterview = async (jobId: string): Promise<string> => {
-    try {
-      return await startInterview(jobId);
-    } catch (error) {
-      throw error;
-    }
+    return await startInterview(jobId);
   };
 
   const handleSendMessage = async (jobId: string, message: string): Promise<string> => {
-    try {
-      return await sendMessage(jobId, message);
-    } catch (error) {
-      throw error;
-    }
+    return await sendMessage(jobId, message);
   };
 
   if (loading) {
     return (
-      <Container maxWidth="xl" sx={{ mt: 4, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '50vh' }}>
-        <CircularProgress size={60} />
+      <Container 
+        maxWidth="xl" 
+        sx={{ 
+          mt: 4, 
+          display: 'flex', 
+          justifyContent: 'center', 
+          alignItems: 'center', 
+          minHeight: '60vh' 
+        }}
+      >
+        <Zoom in>
+          <Box textAlign="center">
+            <CircularProgress size={80} thickness={4} />
+            <Typography variant="h6" color="text.secondary" sx={{ mt: 2, fontWeight: 500 }}>
+              Loading your dashboard...
+            </Typography>
+          </Box>
+        </Zoom>
       </Container>
     );
   }
 
   return (
     <Container maxWidth="xl" sx={{ mt: 4, mb: 6 }}>
-      {/* Error Alert */}
       {error && (
-        <Alert severity="warning" sx={{ mb: 3 }}>
-          {error}
-        </Alert>
+        <Slide direction="down" in>
+          <Alert 
+            severity="warning" 
+            sx={{ 
+              mb: 3, 
+              borderRadius: 2,
+              '& .MuiAlert-icon': { 
+                fontSize: '1.5rem' 
+              }
+            }}
+          >
+            {error}
+          </Alert>
+        </Slide>
       )}
 
-      {/* Header Section */}
-      <Box mb={4}>
-        <Typography variant="h3" fontWeight={700} gutterBottom>
-          Hi, {user?.username || user?.full_name || 'User'} 👋
-        </Typography>
-        
-        <Typography variant="h5" color="text.secondary" mb={1}>
-          You have {stats?.savedJobsCount || 0} saved jobs and {stats?.newJobsCount || 0} new jobs
-        </Typography>
-        
-        <Typography variant="body1" color="text.secondary">
-          Find your next opportunity
-        </Typography>
-      </Box>
+      <DashboardWelcome
+        username={user?.username || user?.full_name || 'User'}
+        userStats={{
+          savedJobsCount: stats?.savedJobsCount || 0,
+          applicationsSent: stats?.applicationsCount || 0,
+          profileCompletion: 75, // You can calculate this based on user profile
+          streakDays: stats?.thisWeekCount || 1,
+        }}
+        onStartInterview={handleOpenInterviewModal}
+        onExploreJobs={() => navigate('/jobs')}
+        onViewProfile={() => navigate('/profile')}
+        isNewUser={!stats?.savedJobsCount && !stats?.applicationsCount}
+      />
 
-      {/* Stats Cards */}
-      <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+      <Grid container spacing={3} sx={{ mb: 5 }}>
+        <Grid item xs={12} sm={6} md={3}>
           <StatsCard 
             title="Saved Jobs" 
             value={stats?.savedJobsCount || 0} 
-            icon={Bookmark}
+            icon={BookmarkBorder}
             color="primary"
+            delay={0}
           />
         </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Grid item xs={12} sm={6} md={3}>
           <StatsCard 
             title="New Jobs" 
             value={stats?.newJobsCount || 0} 
-            icon={Work}
+            icon={WorkOutline}
             color="secondary"
+            delay={1}
           />
         </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Grid item xs={12} sm={6} md={3}>
           <StatsCard 
             title="Applications" 
             value={stats?.applicationsCount || 0} 
-            icon={TrendingUp}
+            icon={TrendingUpOutlined}
             color="success"
+            delay={2}
           />
         </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Grid item xs={12} sm={6} md={3}>
           <StatsCard 
             title="This Week" 
             value={stats?.thisWeekCount || 0} 
-            icon={Schedule}
+            icon={ScheduleOutlined}
             color="warning"
+            delay={3}
           />
         </Grid>
       </Grid>
 
-      {/* Main Content Grid */}
       <Grid container spacing={4}>
-        {/* Left Column */}
-        <Grid size={{ xs: 12, lg: 8 }}>
-          {/* Saved Jobs Section */}
-          <Box mb={3}>
-            <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
-              <Typography variant="h5" fontWeight={600}>
-                Saved Jobs
-              </Typography>
-              <Button 
-                endIcon={<ChevronRight />}
-                onClick={() => navigate('/favorites')}
-                sx={{ textTransform: 'none' }}
-              >
-                See all
-              </Button>
-            </Box>
-            
-            {savedJobs.length > 0 ? (
-              <Grid container spacing={3}>
-                {savedJobs.map((job) => (
-                  <Grid size={{ xs: 12 }} key={job._id}>
-                    <JobCard job={job} onDetailsClick={handleDetailsClick} />
-                  </Grid>
-                ))}
-              </Grid>
-            ) : (
-              <Paper sx={{ p: 4, textAlign: 'center' }}>
-                <Typography color="text.secondary" gutterBottom>
-                  No saved jobs yet. Start exploring jobs to save your favorites!
+        <Grid item xs={12} lg={8}>
+          <Fade in timeout={800}>
+            <Box mb={4}>
+              <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+                <Typography 
+                  variant="h5" 
+                  fontWeight={700}
+                  sx={{ 
+                    fontSize: { xs: '1.25rem', md: '1.5rem' },
+                    color: useTheme().palette.text.primary
+                  }}
+                >
+                  Your Saved Jobs
                 </Typography>
-                <Button variant="contained" sx={{ mt: 2 }} onClick={() => navigate('/jobs')}>
-                  Browse Jobs
+                <Button 
+                  endIcon={<ChevronRight />}
+                  onClick={() => navigate('/favorites')}
+                  sx={{ 
+                    textTransform: 'none',
+                    fontWeight: 600,
+                    borderRadius: 2,
+                    px: 2,
+                    transition: 'all 0.3s ease',
+                    '&:hover': {
+                      backgroundColor: alpha(useTheme().palette.primary.main, 0.1),
+                    }
+                  }}
+                >
+                  View All
                 </Button>
-              </Paper>
-            )}
-          </Box>
-
-          {/* Stats and New Jobs Row */}
-          <Grid container spacing={3}>
-            {/* Your Stats */}
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Card>
-                <CardContent>
-                  <Typography variant="h6" fontWeight={600} mb={3}>
-                    Your Stats
-                  </Typography>
-                  <Box display="flex" justifyContent="center" mb={3}>
-                    <CircularProgressWithLabel 
-                      value={stats?.applicationsCount || 0} 
-                      total={50}
-                      label="Applied"
-                    />
-                  </Box>
-                  <Box textAlign="center">
-                    <Typography variant="h6" fontWeight={600}>
-                      Applications Sent
+              </Box>
+              
+              {savedJobs.length > 0 ? (
+                <Grid container spacing={3}>
+                  {savedJobs.map((job, index) => (
+                    <Grid item xs={12} key={job._id}>
+                      <JobCard job={job} onDetailsClick={handleDetailsClick} delay={index} />
+                    </Grid>
+                  ))}
+                </Grid>
+              ) : (
+                <Fade in timeout={1000}>
+                  <Paper 
+                    elevation={0}
+                    sx={{ 
+                      p: 5, 
+                      textAlign: 'center',
+                      borderRadius: 3,
+                      background: `linear-gradient(135deg, ${alpha(useTheme().palette.background.paper, 0.8)}, ${alpha(useTheme().palette.background.paper, 0.95)})`,
+                      border: `1px solid ${alpha(useTheme().palette.divider, 0.08)}`,
+                    }}
+                  >
+                    <Box sx={{ mb: 3 }}>
+                      <Bookmark sx={{ fontSize: 48, color: useTheme().palette.primary.main, opacity: 0.7 }} />
+                    </Box>
+                    <Typography variant="h6" color="text.secondary" gutterBottom fontWeight={600}>
+                      No saved jobs yet
                     </Typography>
-                    <Typography variant="h4" color="primary" fontWeight={700}>
-                      {stats?.applicationsCount || 0}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" mt={1}>
-                      {Math.round(((stats?.applicationsCount || 0) / 50) * 100)}% of monthly goal
-                    </Typography>
-                    
-                    <Stack direction="row" justifyContent="center" spacing={2} mt={2}>
-                      <Box textAlign="center">
-                        <Typography variant="h6" color="secondary.main" fontWeight={600}>
-                          {stats?.savedJobsCount || 0}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          Saved
-                        </Typography>
-                      </Box>
-                      <Box textAlign="center">
-                        <Typography variant="h6" color="success.main" fontWeight={600}>
-                          {stats?.thisWeekCount || 0}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          This Week
-                        </Typography>
-                      </Box>
-                    </Stack>
-                  </Box>
-                </CardContent>
-              </Card>
-            </Grid>
-            
-            {/* New Jobs */}
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Card>
-                <CardContent>
-                  <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
-                    <Typography variant="h6" fontWeight={600}>
-                      New Jobs
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 3, maxWidth: 400, mx: 'auto' }}>
+                      Start exploring amazing job opportunities and save your favorites to see them here!
                     </Typography>
                     <Button 
-                      endIcon={<ChevronRight />}
+                      variant="contained" 
+                      size="large"
+                      sx={{ 
+                        mt: 2, 
+                        borderRadius: 2,
+                        px: 4,
+                        py: 1.5,
+                        fontWeight: 600,
+                        textTransform: 'none',
+                        boxShadow: `0 4px 12px ${alpha(useTheme().palette.primary.main, 0.3)}`,
+                      }} 
                       onClick={() => navigate('/jobs')}
-                      sx={{ textTransform: 'none' }}
                     >
-                      See all
+                      Explore Jobs
                     </Button>
-                  </Box>
-                  
-                  {newJobs.length > 0 ? (
-                    <Stack spacing={2}>
-                      {newJobs.map((job) => (
-                        <Box 
-                          key={job._id} 
-                          display="flex" 
-                          justifyContent="space-between" 
-                          alignItems="center"
-                          sx={{
-                            p: 2,
-                            borderRadius: 2,
-                            border: '1px solid',
-                            borderColor: 'divider',
-                            transition: 'all 0.2s ease-in-out',
-                            cursor: 'pointer',
-                            '&:hover': {
-                              backgroundColor: 'action.hover',
-                              borderColor: 'primary.main',
-                              transform: 'translateX(4px)',
-                            }
-                          }}
-                          onClick={() => handleDetailsClick(job._id)}
-                        >
-                          <Box flex={1}>
-                            <Typography variant="body2" fontWeight={600}>
-                              {job.title}
-                            </Typography>
-                            <Typography variant="caption" color="text.secondary">
-                              {job.company_name}
-                            </Typography>
-                            <Box mt={0.5}>
-                              {job.technologies.slice(0, 2).map((tech, index) => (
-                                <Chip 
-                                  key={index} 
-                                  label={tech} 
-                                  size="small" 
-                                  variant="outlined"
-                                  sx={{ mr: 0.5, fontSize: '10px', height: 20 }}
-                                />
-                              ))}
-                            </Box>
-                          </Box>
-                          <Typography variant="caption" color="text.secondary">
-                            {formatTimeAgo(job.created_at)}
+                  </Paper>
+                </Fade>
+              )}
+            </Box>
+          </Fade>
+
+          <Grid container spacing={4}>
+            <Grid item xs={12} md={6}>
+              <Slide direction="up" in timeout={1000}>
+                <Card 
+                  elevation={0}
+                  sx={{
+                    borderRadius: 3,
+                    background: `linear-gradient(135deg, ${alpha(useTheme().palette.background.paper, 0.8)}, ${alpha(useTheme().palette.background.paper, 0.95)})`,
+                    border: `1px solid ${alpha(useTheme().palette.divider, 0.08)}`,
+                    backdropFilter: 'blur(10px)',
+                  }}
+                >
+                  <CardContent sx={{ p: 4 }}>
+                    <Typography variant="h6" fontWeight={700} mb={4}>
+                      Your Progress
+                    </Typography>
+                    <Box display="flex" justifyContent="center" mb={4}>
+                      <CircularProgressWithLabel 
+                        value={stats?.applicationsCount || 0} 
+                        total={50}
+                        label="Applied"
+                      />
+                    </Box>
+                    <Box textAlign="center">
+                      <Typography variant="h6" fontWeight={600} mb={1}>
+                        Applications Sent
+                      </Typography>
+                      <Typography 
+                        variant="h3" 
+                        color="primary" 
+                        fontWeight={800}
+                        sx={{ fontSize: '2rem', mb: 1 }}
+                      >
+                        {stats?.applicationsCount || 0}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary" mb={3}>
+                        {Math.round(((stats?.applicationsCount || 0) / 50) * 100)}% of monthly goal
+                      </Typography>
+                      
+                      <Stack direction="row" justifyContent="center" spacing={4}>
+                        <Box textAlign="center">
+                          <Typography variant="h5" color="secondary.main" fontWeight={700}>
+                            {stats?.savedJobsCount || 0}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary" fontWeight={500}>
+                            Saved
                           </Typography>
                         </Box>
+                        <Box textAlign="center">
+                          <Typography variant="h5" color="success.main" fontWeight={700}>
+                            {stats?.thisWeekCount || 0}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary" fontWeight={500}>
+                            This Week
+                          </Typography>
+                        </Box>
+                      </Stack>
+                    </Box>
+                  </CardContent>
+                </Card>
+              </Slide>
+            </Grid>
+            
+            <Grid item xs={12} md={6}>
+              <Slide direction="up" in timeout={1200}>
+                <Card 
+                  elevation={0}
+                  sx={{
+                    borderRadius: 3,
+                    background: `linear-gradient(135deg, ${alpha(useTheme().palette.background.paper, 0.8)}, ${alpha(useTheme().palette.background.paper, 0.95)})`,
+                    border: `1px solid ${alpha(useTheme().palette.divider, 0.08)}`,
+                    backdropFilter: 'blur(10px)',
+                  }}
+                >
+                  <CardContent sx={{ p: 3 }}>
+                    <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+                      <Typography variant="h6" fontWeight={700}>
+                        Latest Opportunities
+                      </Typography>
+                      <Button 
+                        endIcon={<ChevronRight />}
+                        onClick={() => navigate('/jobs')}
+                        sx={{ 
+                          textTransform: 'none',
+                          fontWeight: 600,
+                          borderRadius: 2,
+                        }}
+                      >
+                        View All
+                      </Button>
+                    </Box>
+                    
+                    {newJobs.length > 0 ? (
+                      <Stack spacing={2}>
+                        {newJobs.map((job, index) => (
+                          <Fade in timeout={800 + index * 100} key={job._id}>
+                            <Box 
+                              display="flex" 
+                              justifyContent="space-between" 
+                              alignItems="center"
+                              sx={{
+                                p: 2.5,
+                                borderRadius: 2.5,
+                                border: `1px solid ${alpha(useTheme().palette.divider, 0.08)}`,
+                                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                                cursor: 'pointer',
+                                background: alpha(useTheme().palette.background.paper, 0.5),
+                                '&:hover': {
+                                  backgroundColor: alpha(useTheme().palette.primary.main, 0.05),
+                                  borderColor: alpha(useTheme().palette.primary.main, 0.2),
+                                  transform: 'translateX(4px)',
+                                }
+                              }}
+                              onClick={() => handleDetailsClick(job._id)}
+                            >
+                              <Box flex={1}>
+                                <Typography variant="body1" fontWeight={600} mb={0.5}>
+                                  {job.title}
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary" mb={1}>
+                                  {job.company_name}
+                                </Typography>
+                                <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                                  {job.technologies.slice(0, 2).map((tech, techIndex) => (
+                                    <Chip 
+                                      key={techIndex} 
+                                      label={tech} 
+                                      size="small" 
+                                      variant="outlined"
+                                      sx={{ 
+                                        fontSize: '0.7rem', 
+                                        height: 22,
+                                        fontWeight: 500,
+                                      }}
+                                    />
+                                  ))}
+                                </Stack>
+                              </Box>
+                              <Typography variant="caption" color="text.secondary" fontWeight={500}>
+                                {formatTimeAgo(job.created_at)}
+                              </Typography>
+                            </Box>
+                          </Fade>
+                        ))}
+                      </Stack>
+                    ) : (
+                      <Box textAlign="center" py={4}>
+                        <Work sx={{ fontSize: 40, color: useTheme().palette.primary.main, opacity: 0.7, mb: 2 }} />
+                        <Typography variant="body2" color="text.secondary" fontWeight={500}>
+                          No new jobs available right now
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          Check back soon for fresh opportunities!
+                        </Typography>
+                      </Box>
+                    )}
+                  </CardContent>
+                </Card>
+              </Slide>
+            </Grid>
+          </Grid>
+        </Grid>
+
+        <Grid item xs={12} lg={4}>
+          <Stack spacing={3}>
+            <Slide direction="left" in timeout={1000}>
+              <Box>
+                <Typography 
+                  variant="h5" 
+                  fontWeight={700} 
+                  mb={3}
+                  sx={{ 
+                    fontSize: { xs: '1.25rem', md: '1.5rem' },
+                    color: useTheme().palette.text.primary
+                  }}
+                >
+                  Recommended for You
+                </Typography>
+                
+                {recommendedJobs.length > 0 ? (
+                  <Stack spacing={2}>
+                    {recommendedJobs.map((job, index) => (
+                      <SmallJobCard 
+                        key={job._id} 
+                        job={job} 
+                        onDetailsClick={handleDetailsClick} 
+                        delay={index}
+                      />
+                    ))}
+                  </Stack>
+                ) : (
+                  <Paper 
+                    elevation={0}
+                    sx={{ 
+                      p: 4, 
+                      textAlign: 'center',
+                      borderRadius: 3,
+                      background: `linear-gradient(135deg, ${alpha(useTheme().palette.background.paper, 0.8)}, ${alpha(useTheme().palette.background.paper, 0.95)})`,
+                      border: `1px solid ${alpha(useTheme().palette.divider, 0.08)}`,
+                    }}
+                  >
+                    <TrendingUp sx={{ fontSize: 40, color: useTheme().palette.primary.main, opacity: 0.7, mb: 2 }} />
+                    <Typography variant="body2" color="text.secondary" gutterBottom fontWeight={500}>
+                      {savedJobs.length > 0 ? 
+                        'No recommendations available right now' : 
+                        'Save some jobs to get personalized recommendations!'
+                      }
+                    </Typography>
+                    <Button 
+                      variant="outlined" 
+                      size="small" 
+                      sx={{ 
+                        mt: 2,
+                        borderRadius: 2,
+                        textTransform: 'none',
+                        fontWeight: 600,
+                      }} 
+                      onClick={() => navigate('/jobs')}
+                    >
+                      Explore Jobs
+                    </Button>
+                  </Paper>
+                )}
+              </Box>
+            </Slide>
+
+            <Slide direction="left" in timeout={1200}>
+              <Card 
+                elevation={0}
+                sx={{
+                  borderRadius: 3,
+                  background: `linear-gradient(135deg, ${alpha(useTheme().palette.background.paper, 0.8)}, ${alpha(useTheme().palette.background.paper, 0.95)})`,
+                  border: `1px solid ${alpha(useTheme().palette.divider, 0.08)}`,
+                  backdropFilter: 'blur(10px)',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: '3px',
+                    background: `linear-gradient(90deg, ${useTheme().palette.primary.main}, ${useTheme().palette.secondary.main})`,
+                    borderRadius: '3px 3px 0 0',
+                  }
+                }}
+              >
+                <CardContent sx={{ p: 3 }}>
+                  <Box display="flex" alignItems="center" gap={2} mb={3}>
+                    <Box sx={{
+                      p: 1.5,
+                      borderRadius: 2,
+                      background: `linear-gradient(135deg, ${alpha(useTheme().palette.primary.main, 0.1)}, ${alpha(useTheme().palette.primary.main, 0.05)})`,
+                      border: `1px solid ${alpha(useTheme().palette.primary.main, 0.1)}`,
+                    }}>
+                      <Psychology 
+                        sx={{ 
+                          color: useTheme().palette.primary.main,
+                          fontSize: 28,
+                          filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.1))'
+                        }} 
+                      />
+                    </Box>
+                    <Typography variant="h6" fontWeight={700}>
+                      AI Interview Coach
+                    </Typography>
+                  </Box>
+                  
+                  <Typography variant="body2" color="text.secondary" mb={3} sx={{ lineHeight: 1.6 }}>
+                    Practice interviews for your favorites jobs with AI coaching tailored to the requirements and technologies.
+                  </Typography>
+                  
+                  <Button
+                    variant="contained"
+                    fullWidth
+                    startIcon={<Psychology />}
+                    onClick={handleOpenInterviewModal}
+                    disabled={savedJobs.length === 0}
+                    sx={{
+                      borderRadius: 2.5,
+                      textTransform: 'none',
+                      fontWeight: 700,
+                      py: 1.5,
+                      fontSize: '1rem',
+                      background: savedJobs.length > 0 
+                        ? `linear-gradient(135deg, ${useTheme().palette.primary.main}, ${useTheme().palette.primary.dark})`
+                        : undefined,
+                      boxShadow: savedJobs.length > 0 
+                        ? `0 6px 20px ${alpha(useTheme().palette.primary.main, 0.3)}`
+                        : undefined,
+                      '&:hover': {
+                        transform: savedJobs.length > 0 ? 'translateY(-2px)' : 'none',
+                        boxShadow: savedJobs.length > 0 
+                          ? `0 8px 25px ${alpha(useTheme().palette.primary.main, 0.4)}`
+                          : undefined,
+                      },
+                      transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                    }}
+                  >
+                    Start Interview Practice
+                  </Button>
+                  
+                  {savedJobs.length === 0 && (
+                    <Typography 
+                      variant="caption" 
+                      color="warning.main" 
+                      display="block" 
+                      sx={{ 
+                        mt: 2, 
+                        textAlign: 'center',
+                        fontWeight: 500,
+                        fontSize: '0.75rem'
+                      }}
+                    >
+                      💡 Save some jobs first to unlock interview practice!
+                    </Typography>
+                  )}
+                </CardContent>
+              </Card>
+            </Slide>
+
+            <Slide direction="left" in timeout={1400}>
+              <Card 
+                elevation={0}
+                sx={{
+                  borderRadius: 3,
+                  background: `linear-gradient(135deg, ${alpha(useTheme().palette.background.paper, 0.8)}, ${alpha(useTheme().palette.background.paper, 0.95)})`,
+                  border: `1px solid ${alpha(useTheme().palette.divider, 0.08)}`,
+                  backdropFilter: 'blur(10px)',
+                }}
+              >
+                <CardContent sx={{ p: 3 }}>
+                  <Typography variant="h6" fontWeight={700} mb={3}>
+                    Recent Activity
+                  </Typography>
+                  
+                  {recentActivity.length > 0 ? (
+                    <Stack spacing={2}>
+                      {recentActivity.map((activity, index) => (
+                        <Fade in timeout={1000 + index * 100} key={activity.id}>
+                          <Box 
+                            sx={{
+                              p: 2.5,
+                              borderRadius: 2.5,
+                              background: alpha(useTheme().palette.action.hover, 0.5),
+                              border: `1px solid ${alpha(useTheme().palette.divider, 0.05)}`,
+                              transition: 'all 0.3s ease',
+                              '&:hover': {
+                                backgroundColor: alpha(useTheme().palette.action.selected, 0.8),
+                                transform: 'translateX(4px)',
+                                borderColor: alpha(useTheme().palette.primary.main, 0.2),
+                              }
+                            }}
+                          >
+                            <Box display="flex" alignItems="center" gap={1.5} mb={1}>
+                              {activity.type === 'job_saved' && (
+                                <Bookmark 
+                                  sx={{ 
+                                    fontSize: 18, 
+                                    color: useTheme().palette.primary.main,
+                                    filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))'
+                                  }} 
+                                />
+                              )}
+                              {activity.type === 'job_applied' && (
+                                <Work 
+                                  sx={{ 
+                                    fontSize: 18, 
+                                    color: useTheme().palette.success.main,
+                                    filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))'
+                                  }} 
+                                />
+                              )}
+                              {activity.type === 'welcome' && (
+                                <TrendingUp 
+                                  sx={{ 
+                                    fontSize: 18, 
+                                    color: useTheme().palette.secondary.main,
+                                    filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))'
+                                  }} 
+                                />
+                              )}
+                              <Typography variant="body2" fontWeight={600} sx={{ flex: 1 }}>
+                                {activity.action}
+                              </Typography>
+                            </Box>
+                            <Typography 
+                              variant="caption" 
+                              color="text.secondary" 
+                              sx={{ 
+                                ml: 3,
+                                fontWeight: 500,
+                                fontSize: '0.75rem'
+                              }}
+                            >
+                              {activity.time}
+                            </Typography>
+                          </Box>
+                        </Fade>
                       ))}
                     </Stack>
                   ) : (
                     <Box textAlign="center" py={3}>
-                      <Typography variant="body2" color="text.secondary">
-                        No new jobs available
+                      <Schedule sx={{ fontSize: 40, color: useTheme().palette.primary.main, opacity: 0.7, mb: 2 }} />
+                      <Typography variant="body2" color="text.secondary" gutterBottom fontWeight={500}>
+                        No recent activity yet
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        Start exploring jobs to see your activity timeline!
                       </Typography>
                     </Box>
                   )}
                 </CardContent>
               </Card>
-            </Grid>
-          </Grid>
-        </Grid>
-
-        {/* Right Column */}
-        <Grid size={{ xs: 12, lg: 4 }}>
-          {/* Recommended Jobs */}
-          <Box mb={3}>
-            <Typography variant="h5" fontWeight={600} mb={3}>
-              Recommended for You
-            </Typography>
-            
-            {recommendedJobs.length > 0 ? (
-              <Stack spacing={2}>
-                {recommendedJobs.map((job) => (
-                  <SmallJobCard key={job._id} job={job} onDetailsClick={handleDetailsClick} />
-                ))}
-              </Stack>
-            ) : (
-              <Paper sx={{ p: 3, textAlign: 'center' }}>
-                <Typography variant="body2" color="text.secondary" gutterBottom>
-                  {savedJobs.length > 0 ? 
-                    'No recommendations available right now' : 
-                    'Save some jobs to get personalized recommendations!'
-                  }
-                </Typography>
-                <Button variant="outlined" size="small" sx={{ mt: 1 }} onClick={() => navigate('/jobs')}>
-                  Browse Jobs
-                </Button>
-              </Paper>
-            )}
-          </Box>
-
-          {/* Interview Practice Card */}
-          <Card sx={{ mb: 3 }}>
-            <CardContent>
-              <Box display="flex" alignItems="center" gap={2} mb={2}>
-                <Psychology color="primary" sx={{ fontSize: 28 }} />
-                <Typography variant="h6" fontWeight={600}>
-                  Interview Practice
-                </Typography>
-              </Box>
-              
-              <Typography variant="body2" color="text.secondary" mb={3}>
-                Practice interviews with AI coaching based on your saved jobs' requirements and technologies.
-              </Typography>
-              
-              <Button
-                variant="contained"
-                fullWidth
-                startIcon={<Psychology />}
-                onClick={handleOpenInterviewModal}
-                sx={{
-                  borderRadius: 2,
-                  textTransform: 'none',
-                  fontWeight: 600,
-                  py: 1.5,
-                }}
-              >
-                Start Interview Practice
-              </Button>
-              
-              {savedJobs.length === 0 && (
-                <Typography variant="caption" color="warning.main" display="block" sx={{ mt: 1, textAlign: 'center' }}>
-                  Save some jobs first to unlock interview practice!
-                </Typography>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Recent Activity */}
-          <Card>
-            <CardContent>
-              <Typography variant="h6" fontWeight={600} mb={3}>
-                Recent Activity
-              </Typography>
-              
-              {recentActivity.length > 0 ? (
-                <Stack spacing={2}>
-                  {recentActivity.map((activity) => (
-                    <Box 
-                      key={activity.id}
-                      sx={{
-                        p: 2,
-                        borderRadius: 2,
-                        backgroundColor: 'action.hover',
-                        transition: 'all 0.2s ease-in-out',
-                        '&:hover': {
-                          backgroundColor: 'action.selected',
-                          transform: 'translateX(2px)',
-                        }
-                      }}
-                    >
-                      <Box display="flex" alignItems="center" gap={1} mb={0.5}>
-                        {activity.type === 'job_saved' && <Bookmark color="primary" sx={{ fontSize: 16 }} />}
-                        {activity.type === 'job_applied' && <Work color="success" sx={{ fontSize: 16 }} />}
-                        {activity.type === 'welcome' && <TrendingUp color="secondary" sx={{ fontSize: 16 }} />}
-                        <Typography variant="body2" fontWeight={500}>
-                          {activity.action}
-                        </Typography>
-                      </Box>
-                      <Typography variant="caption" color="text.secondary" sx={{ ml: 3 }}>
-                        {activity.time}
-                      </Typography>
-                    </Box>
-                  ))}
-                </Stack>
-              ) : (
-                <Box textAlign="center" py={2}>
-                  <Typography variant="body2" color="text.secondary" gutterBottom>
-                    No recent activity yet.
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    Start exploring jobs to see your activity here!
-                  </Typography>
-                </Box>
-              )}
-            </CardContent>
-          </Card>
+            </Slide>
+          </Stack>
         </Grid>
       </Grid>
 
-      {/* Final Debug Info - Remove in production */}
-      <Paper elevation={1} sx={{ p: 3, mt: 4, backgroundColor: 'success.light', color: 'success.contrastText' }}>
-        <Typography variant="h6" fontWeight={600} gutterBottom>
-          🎉 Dashboard Complete - All 8 Parts + Interview Feature Implemented!
-        </Typography>
-        <Grid container spacing={2}>
-          <Grid size={{ xs: 12, md: 6 }}>
-            <Typography variant="body2">
-              ✅ Part 1: Header & Welcome<br/>
-              ✅ Part 2: Stats Cards<br/>
-              ✅ Part 3: Two-Column Layout<br/>
-              ✅ Part 4: Saved Jobs Section
-            </Typography>
-          </Grid>
-          <Grid size={{ xs: 12, md: 6 }}>
-            <Typography variant="body2">
-              ✅ Part 5: Stats Chart<br/>
-              ✅ Part 6: New Jobs Feed<br/>
-              ✅ Part 7: Smart Recommendations<br/>
-              ✅ Part 8: Recent Activity<br/>
-              ✅ BONUS: AI Interview Practice
-            </Typography>
-          </Grid>
-        </Grid>
-        <Typography variant="caption" display="block" sx={{ mt: 2, opacity: 0.8 }}>
-          Architecture: Clean separation with utils, services, hooks & components |
-          Data: {savedJobs.length} saved, {newJobs.length} new, {recommendedJobs.length} recommended, {recentActivity.length} activities
-        </Typography>
-      </Paper>
-
-      {/* Floating Action Button */}
-      <Tooltip title="Practice Job Interviews with AI" placement="left">
-        <Fab
-          color="primary"
-          onClick={handleOpenInterviewModal}
-          sx={{
-            position: 'fixed',
-            bottom: 24,
-            right: 24,
-            zIndex: 1000,
-            '&:hover': {
-              transform: 'scale(1.1)',
+      <Zoom in timeout={1500}>
+        <Tooltip 
+          title="Practice Job Interviews with AI" 
+          placement="left"
+          arrow
+          componentsProps={{
+            tooltip: {
+              sx: {
+                backgroundColor: useTheme().palette.primary.main,
+                fontSize: '0.875rem',
+                fontWeight: 500,
+                borderRadius: 2,
+                boxShadow: `0 4px 12px ${alpha(useTheme().palette.primary.main, 0.3)}`,
+              }
             },
+            arrow: {
+              sx: {
+                color: useTheme().palette.primary.main,
+              }
+            }
           }}
         >
-          <Psychology />
-        </Fab>
-      </Tooltip>
+          <Fab
+            color="primary"
+            onClick={handleOpenInterviewModal}
+            disabled={savedJobs.length === 0}
+            sx={{
+              position: 'fixed',
+              bottom: 32,
+              right: 32,
+              zIndex: 1000,
+              width: 64,
+              height: 64,
+              background: savedJobs.length > 0 
+                ? `linear-gradient(135deg, ${useTheme().palette.primary.main}, ${useTheme().palette.primary.dark})`
+                : undefined,
+              boxShadow: savedJobs.length > 0 
+                ? `0 8px 24px ${alpha(useTheme().palette.primary.main, 0.4)}`
+                : undefined,
+              transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+              '&:hover': {
+                transform: savedJobs.length > 0 ? 'scale(1.1) translateY(-2px)' : 'none',
+                boxShadow: savedJobs.length > 0 
+                  ? `0 12px 32px ${alpha(useTheme().palette.primary.main, 0.5)}`
+                  : undefined,
+              },
+              '&:active': {
+                transform: savedJobs.length > 0 ? 'scale(0.95)' : 'none',
+              },
+            }}
+          >
+            <Psychology sx={{ fontSize: 28 }} />
+          </Fab>
+        </Tooltip>
+      </Zoom>
 
-      {/* Interview Modal */}
       <InterviewModal
         open={interviewModalOpen}
         onClose={handleCloseInterviewModal}

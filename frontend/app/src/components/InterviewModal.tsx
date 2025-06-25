@@ -12,14 +12,16 @@ import {
   Alert,
   CircularProgress,
   styled,
+  Chip,
+  Button,
+  useTheme,
+  alpha,
 } from '@mui/material';
 import { TransitionProps } from '@mui/material/transitions';
-import { Close, Psychology, ArrowBack } from '@mui/icons-material';
+import { Close, Psychology, ArrowBack, Business, LocationOn } from '@mui/icons-material';
 import ChatMessage from './ChatMessage';
 import ChatInput from './ChatInput';
-import JobSelector from './JobSelector';
 
-// Types
 interface InterviewJob {
   id: string;
   title: string;
@@ -47,7 +49,6 @@ interface InterviewModalProps {
   error?: string;
 }
 
-// Custom transition for modal
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
     children: React.ReactElement<any, any>;
@@ -65,9 +66,15 @@ const StyledDialog = styled(Dialog)(({ theme }) => ({
     width: '1000px',
     height: '700px',
     margin: 0,
-    background: theme.palette.mode === 'dark' 
-      ? 'linear-gradient(135deg, #1e1e1e 0%, #2d2d2d 100%)'
-      : 'linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%)',
+    background: `linear-gradient(135deg, 
+      ${alpha(theme.palette.background.paper, 0.95)} 0%, 
+      ${alpha(theme.palette.background.default, 0.95)} 100%)`,
+    backdropFilter: 'blur(12px)',
+    border: `1px solid ${alpha(theme.palette.divider, 0.1)}`,
+  },
+  '& .MuiBackdrop-root': {
+    backgroundColor: alpha(theme.palette.common.black, 0.5),
+    backdropFilter: 'blur(4px)',
   },
 }));
 
@@ -75,10 +82,9 @@ const ChatContainer = styled(Box)(({ theme }) => ({
   height: '400px',
   overflowY: 'auto',
   padding: theme.spacing(2),
-  backgroundColor: theme.palette.mode === 'dark' 
-    ? theme.palette.grey[900] 
-    : theme.palette.grey[50],
+  backgroundColor: alpha(theme.palette.background.default, 0.5),
   borderRadius: theme.spacing(1),
+  border: `1px solid ${alpha(theme.palette.divider, 0.1)}`,
   '&::-webkit-scrollbar': {
     width: '6px',
   },
@@ -86,10 +92,10 @@ const ChatContainer = styled(Box)(({ theme }) => ({
     backgroundColor: 'transparent',
   },
   '&::-webkit-scrollbar-thumb': {
-    backgroundColor: theme.palette.divider,
+    backgroundColor: alpha(theme.palette.divider, 0.3),
     borderRadius: '3px',
     '&:hover': {
-      backgroundColor: theme.palette.text.secondary,
+      backgroundColor: alpha(theme.palette.text.secondary, 0.3),
     },
   },
 }));
@@ -103,6 +109,7 @@ const InterviewModal: React.FC<InterviewModalProps> = ({
   loading = false,
   error,
 }) => {
+  const theme = useTheme();
   const [phase, setPhase] = useState<'job-selection' | 'chat'>('job-selection');
   const [selectedJob, setSelectedJob] = useState<InterviewJob | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -124,20 +131,26 @@ const InterviewModal: React.FC<InterviewModalProps> = ({
   // Auto-scroll chat to bottom
   useEffect(() => {
     if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+      const container = chatContainerRef.current;
+      container.scrollTo({
+        top: container.scrollHeight,
+        behavior: 'smooth'
+      });
     }
   }, [messages, isAiTyping]);
 
   const handleJobSelect = async (job: InterviewJob) => {
     try {
+      if (!job.id) {
+        throw new Error('Invalid job selection - missing ID');
+      }
+
       setSelectedJob(job);
       setIsAiTyping(true);
       setChatError('');
       
-      // Start interview session
       const welcomeMessage = await onStartInterview(job.id);
       
-      // Add welcome message to chat
       const welcomeChat: ChatMessage = {
         id: Date.now().toString(),
         message: welcomeMessage,
@@ -148,6 +161,7 @@ const InterviewModal: React.FC<InterviewModalProps> = ({
       setMessages([welcomeChat]);
       setPhase('chat');
     } catch (err: any) {
+      console.error('Failed to start interview:', err);
       setChatError(err.message || 'Failed to start interview session');
     } finally {
       setIsAiTyping(false);
@@ -155,12 +169,11 @@ const InterviewModal: React.FC<InterviewModalProps> = ({
   };
 
   const handleSendMessage = async (message: string) => {
-    if (!selectedJob) return;
+    if (!selectedJob || !message.trim()) return;
 
-    // Add user message immediately
     const userMessage: ChatMessage = {
       id: Date.now().toString(),
-      message,
+      message: message.trim(),
       isUser: true,
       timestamp: new Date().toISOString(),
     };
@@ -170,10 +183,8 @@ const InterviewModal: React.FC<InterviewModalProps> = ({
     setChatError('');
 
     try {
-      // Get AI response
       const aiResponse = await onSendMessage(selectedJob.id, message);
       
-      // Add AI response
       const aiMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
         message: aiResponse,
@@ -183,9 +194,9 @@ const InterviewModal: React.FC<InterviewModalProps> = ({
       
       setMessages(prev => [...prev, aiMessage]);
     } catch (err: any) {
+      console.error('Failed to send message:', err);
       setChatError(err.message || 'Failed to get response from interview coach');
       
-      // Add error message to chat
       const errorMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
         message: "I apologize, I'm having trouble responding right now. Please try again.",
@@ -211,7 +222,7 @@ const InterviewModal: React.FC<InterviewModalProps> = ({
     if (phase === 'job-selection') {
       return 'AI Interview Coach';
     }
-    return `Interview Practice: ${selectedJob?.title}`;
+    return selectedJob?.title || 'Interview Practice';
   };
 
   const getModalSubtitle = () => {
@@ -227,7 +238,7 @@ const InterviewModal: React.FC<InterviewModalProps> = ({
       onClose={onClose}
       TransitionComponent={Transition}
       maxWidth={false}
-      disableEscapeKeyDown={isAiTyping} // Prevent accidental close while AI is responding
+      disableEscapeKeyDown={isAiTyping}
     >
       <DialogTitle>
         <Box display="flex" alignItems="center" justifyContent="space-between">
@@ -237,6 +248,9 @@ const InterviewModal: React.FC<InterviewModalProps> = ({
                 onClick={handleBackToJobSelection}
                 disabled={isAiTyping}
                 size="small"
+                sx={{
+                  '&:hover': { backgroundColor: alpha(theme.palette.primary.main, 0.08) }
+                }}
               >
                 <ArrowBack />
               </IconButton>
@@ -274,129 +288,148 @@ const InterviewModal: React.FC<InterviewModalProps> = ({
         {/* Job Selection Phase */}
         {phase === 'job-selection' && (
           <Box sx={{ p: 3, flex: 1, overflow: 'auto' }}>
-            {/* We need to create our own job selector here or import it properly */}
-            <Box>
-              <Box mb={3} textAlign="center">
-                <Typography variant="h5" fontWeight={700} gutterBottom>
-                  Choose a Job to Practice
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Select one of your saved jobs to start interview preparation
+            <Box mb={3} textAlign="center">
+              <Typography variant="h5" fontWeight={700} gutterBottom>
+                Choose a Job to Practice
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Select one of your saved jobs to start interview preparation
+              </Typography>
+            </Box>
+
+            {loading ? (
+              <Box display="flex" flexDirection="column" alignItems="center" py={6}>
+                <CircularProgress size={48} />
+                <Typography variant="body1" sx={{ mt: 2, color: 'text.secondary' }}>
+                  Loading your saved jobs...
                 </Typography>
               </Box>
-
-              {loading ? (
-                <Box display="flex" flexDirection="column" alignItems="center" py={6}>
-                  <CircularProgress size={48} />
-                  <Typography variant="body1" sx={{ mt: 2, color: 'text.secondary' }}>
-                    Loading your saved jobs...
-                  </Typography>
-                </Box>
-              ) : error ? (
-                <Alert severity="error" sx={{ my: 2 }}>
-                  {error}
-                </Alert>
-              ) : jobs.length === 0 ? (
-                <Box textAlign="center" py={6}>
-                  <Psychology sx={{ fontSize: 64, color: 'text.secondary', mb: 2 }} />
-                  <Typography variant="h6" gutterBottom>
-                    No Saved Jobs Found
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary" mb={3}>
-                    Save some jobs first to practice interviews!
-                  </Typography>
-                </Box>
-              ) : (
-                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 2 }}>
-                  {jobs.map((job, index) => (
-                    <Paper
-                      key={job.id}
-                      sx={{
-                        p: 3,
-                        cursor: 'pointer',
-                        transition: 'all 0.3s ease',
-                        border: '2px solid transparent',
-                        '&:hover': {
-                          transform: 'translateY(-4px)',
-                          borderColor: 'primary.main',
-                          boxShadow: 4,
-                        }
-                      }}
-                      onClick={() => handleJobSelect(job)}
-                    >
-                      <Box display="flex" alignItems="start" gap={2} mb={2}>
-                        <Box
-                          sx={{
-                            width: 48,
-                            height: 48,
-                            borderRadius: '50%',
-                            backgroundColor: 'primary.main',
-                            color: 'primary.contrastText',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '20px',
-                            fontWeight: 700,
-                          }}
-                        >
-                          {job.company_name.charAt(0)}
-                        </Box>
-                        <Box flex={1}>
-                          <Typography variant="h6" fontWeight={600} gutterBottom>
-                            {job.title}
-                          </Typography>
-                          <Typography variant="body2" color="text.secondary">
-                            {job.company_name} • {job.location}
-                          </Typography>
-                        </Box>
-                      </Box>
-                      
-                      <Box mb={2}>
-                        <Typography variant="caption" color="text.secondary" gutterBottom display="block">
-                          Technologies:
-                        </Typography>
-                        <Box display="flex" flexWrap="wrap" gap={0.5}>
-                          {job.technologies.map((tech, techIndex) => (
-                            <Box
-                              key={techIndex}
-                              sx={{
-                                px: 1,
-                                py: 0.5,
-                                backgroundColor: 'primary.light',
-                                color: 'primary.contrastText',
-                                borderRadius: 1,
-                                fontSize: '12px',
-                                fontWeight: 600,
-                              }}
-                            >
-                              {tech}
-                            </Box>
-                          ))}
-                        </Box>
-                      </Box>
-                      
-                      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                        {job.description_preview}
-                      </Typography>
-                      
+            ) : error ? (
+              <Alert severity="error" sx={{ my: 2 }}>
+                {error}
+              </Alert>
+            ) : jobs.length === 0 ? (
+              <Box textAlign="center" py={6}>
+                <Psychology sx={{ fontSize: 64, color: 'text.secondary', mb: 2 }} />
+                <Typography variant="h6" gutterBottom>
+                  No Saved Jobs Found
+                </Typography>
+                <Typography variant="body2" color="text.secondary" mb={3}>
+                  Save some jobs first to practice interviews!
+                </Typography>
+              </Box>
+            ) : (
+              <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 2 }}>
+                {jobs.map((job) => (
+                  <Paper
+                    key={job.id}
+                    sx={{
+                      p: 3,
+                      cursor: 'pointer',
+                      transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                      border: '2px solid transparent',
+                      background: alpha(theme.palette.background.paper, 0.8),
+                      backdropFilter: 'blur(8px)',
+                      '&:hover': {
+                        transform: 'translateY(-4px)',
+                        borderColor: theme.palette.primary.main,
+                        boxShadow: `0 8px 25px ${alpha(theme.palette.primary.main, 0.15)}`,
+                      }
+                    }}
+                    onClick={() => handleJobSelect(job)}
+                  >
+                    <Box display="flex" alignItems="start" gap={2} mb={2}>
                       <Box
                         sx={{
-                          px: 2,
-                          py: 1,
-                          backgroundColor: 'primary.main',
-                          color: 'primary.contrastText',
+                          width: 48,
+                          height: 48,
                           borderRadius: 2,
-                          textAlign: 'center',
-                          fontWeight: 600,
+                          background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+                          color: 'white',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '20px',
+                          fontWeight: 700,
                         }}
                       >
-                        Start Interview Practice
+                        {job.company_name?.charAt(0) || '?'}
                       </Box>
-                    </Paper>
-                  ))}
-                </Box>
-              )}
-            </Box>
+                      <Box flex={1}>
+                        <Typography variant="h6" fontWeight={600} gutterBottom>
+                          {job.title}
+                        </Typography>
+                        <Box display="flex" alignItems="center" gap={1} mb={0.5}>
+                          <Business sx={{ fontSize: 14, color: 'text.secondary' }} />
+                          <Typography variant="body2" color="text.secondary">
+                            {job.company_name}
+                          </Typography>
+                        </Box>
+                        <Box display="flex" alignItems="center" gap={1}>
+                          <LocationOn sx={{ fontSize: 14, color: 'text.secondary' }} />
+                          <Typography variant="body2" color="text.secondary">
+                            {job.location}
+                          </Typography>
+                        </Box>
+                      </Box>
+                      <Chip
+                        label={job.experience_level}
+                        size="small"
+                        color="primary"
+                        variant="outlined"
+                      />
+                    </Box>
+                    
+                    <Box mb={2}>
+                      <Typography variant="caption" color="text.secondary" gutterBottom display="block">
+                        Technologies:
+                      </Typography>
+                      <Box display="flex" flexWrap="wrap" gap={0.5}>
+                        {job.technologies?.slice(0, 4).map((tech, index) => (
+                          <Chip
+                            key={index}
+                            label={tech}
+                            size="small"
+                            variant="outlined"
+                            sx={{ fontSize: '0.75rem', height: 24 }}
+                          />
+                        ))}
+                        {job.technologies?.length > 4 && (
+                          <Chip
+                            label={`+${job.technologies.length - 4}`}
+                            size="small"
+                            variant="outlined"
+                            sx={{ fontSize: '0.75rem', height: 24 }}
+                          />
+                        )}
+                      </Box>
+                    </Box>
+                    
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                      {job.description_preview}
+                    </Typography>
+                    
+                    <Button
+                      variant="contained"
+                      fullWidth
+                      startIcon={<Psychology />}
+                      sx={{
+                        borderRadius: 2,
+                        py: 1.5,
+                        background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+                        fontWeight: 600,
+                        '&:hover': {
+                          transform: 'translateY(-1px)',
+                          boxShadow: `0 6px 20px ${alpha(theme.palette.primary.main, 0.4)}`,
+                        },
+                      }}
+                    >
+                      Start Interview Practice
+                    </Button>
+                  </Paper>
+                ))}
+              </Box>
+            )}
           </Box>
         )}
 
@@ -404,12 +437,19 @@ const InterviewModal: React.FC<InterviewModalProps> = ({
         {phase === 'chat' && (
           <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
             {/* Job Context Banner */}
-            <Paper elevation={0} sx={{ p: 2, backgroundColor: 'primary.main', color: 'primary.contrastText' }}>
+            <Paper
+              elevation={0}
+              sx={{ 
+                p: 2, 
+                background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+                color: 'white'
+              }}
+            >
               <Typography variant="body2" fontWeight={600}>
                 🎯 Preparing for: {selectedJob?.title} at {selectedJob?.company_name}
               </Typography>
               <Typography variant="caption">
-                Technologies: {selectedJob?.technologies.join(', ')}
+                Technologies: {selectedJob?.technologies?.join(', ') || 'N/A'}
               </Typography>
             </Paper>
 

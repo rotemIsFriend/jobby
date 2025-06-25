@@ -1,12 +1,12 @@
-// src/services/interviewService.ts - Interview API Service
+// src/services/interviewService.ts - Fixed to match backend API exactly
 
 import apiBase from './axiosInstance';
 
-// Types
+// Updated Types to match backend response format
 export interface InterviewJob {
-  id: string;
+  id: string;           // Backend always returns string id
   title: string;
-  company_name: string;
+  company_name: string; // Backend normalizes to company_name
   technologies: string[];
   experience_level: string;
   location: string;
@@ -29,16 +29,24 @@ export interface InterviewChatResponse {
   timestamp: string;
 }
 
-// API Endpoints
+// API response wrapper interface (backend uses create_response)
+interface APIResponse<T> {
+  data: T;
+  message: string;
+  success?: boolean;
+}
+
+// API Endpoints - now matching backend exactly
 const INTERVIEW_ENDPOINTS = {
   GET_JOBS: '/interview/jobs',
   START_SESSION: '/interview/start',
   CONTINUE_CHAT: '/interview/continue',
+  HEALTH_CHECK: '/interview/health'
 } as const;
 
 /**
  * Interview Service Class
- * Handles all interview-related API calls
+ * Now properly aligned with backend API
  */
 class InterviewService {
   
@@ -47,17 +55,48 @@ class InterviewService {
    */
   async getInterviewJobs(): Promise<InterviewJob[]> {
     try {
-      const response = await apiBase.get(INTERVIEW_ENDPOINTS.GET_JOBS);
+      console.log('🔄 Fetching interview jobs from backend...');
       
+      const response = await apiBase.get<APIResponse<InterviewJob[]>>(
+        INTERVIEW_ENDPOINTS.GET_JOBS
+      );
+      
+      console.log('📦 Raw backend response:', response.data);
+      
+      // Backend returns { data: [...], message: "..." }
       if (response.data && response.data.data) {
-        return response.data.data;
+        const jobs = response.data.data;
+        console.log(`✅ Successfully loaded ${jobs.length} interview jobs`);
+        
+        // Validate each job has required fields
+        const validJobs = jobs.filter((job, index) => {
+          const isValid = !!(job.id && job.title && job.company_name);
+          if (!isValid) {
+            console.warn(`⚠️ Invalid job at index ${index}:`, job);
+          }
+          return isValid;
+        });
+        
+        if (validJobs.length !== jobs.length) {
+          console.warn(`⚠️ Filtered ${jobs.length - validJobs.length} invalid jobs`);
+        }
+        
+        return validJobs;
       }
       
+      console.log('📭 No jobs data in response, returning empty array');
       return [];
-    } catch (error: any) {
-      console.error('Failed to fetch interview jobs:', error);
       
-      // Handle specific error cases
+    } catch (error: any) {
+      console.error('❌ Failed to fetch interview jobs:', error);
+      console.error('📊 Error details:', {
+        status: error.response?.status,
+        statusText: error.response?.statusText,
+        data: error.response?.data,
+        message: error.message
+      });
+      
+      // Handle specific error cases with user-friendly messages
       if (error.response?.status === 401) {
         throw new Error('Please log in to access interview practice');
       }
@@ -66,8 +105,22 @@ class InterviewService {
         throw new Error('You don\'t have permission to access this feature');
       }
       
-      if (error.response?.data?.detail) {
-        throw new Error(error.response.data.detail);
+      if (error.response?.status === 404) {
+        throw new Error('Interview service is not available. Please try again later.');
+      }
+      
+      // Check for network errors
+      if (!error.response) {
+        throw new Error('Network error. Please check your connection and try again.');
+      }
+      
+      // Extract backend error message if available
+      const backendMessage = error.response?.data?.detail || 
+                           error.response?.data?.message || 
+                           error.response?.data?.error;
+      
+      if (backendMessage) {
+        throw new Error(backendMessage);
       }
       
       throw new Error('Failed to load your saved jobs. Please try again.');
@@ -79,18 +132,52 @@ class InterviewService {
    */
   async startInterviewSession(jobId: string): Promise<string> {
     try {
-      const response = await apiBase.post(INTERVIEW_ENDPOINTS.START_SESSION, {
-        job_id: jobId,
-      });
+      console.log('🚀 Starting interview session...');
+      console.log('📤 Job ID:', jobId);
       
+      // Validate job ID
+      if (!jobId || typeof jobId !== 'string' || jobId.trim() === '') {
+        throw new Error('Invalid job ID provided');
+      }
+      
+      const requestPayload = {
+        job_id: jobId.trim(),
+        message: "start interview" // Backend expects this field
+      };
+      
+      console.log('📤 Request payload:', requestPayload);
+      
+      const response = await apiBase.post<APIResponse<InterviewStartResponse>>(
+        INTERVIEW_ENDPOINTS.START_SESSION,
+        requestPayload
+      );
+      
+      console.log('📦 Start interview response:', response.data);
+      
+      // Handle backend response format
       if (response.data && response.data.data) {
-        const data = response.data.data as InterviewStartResponse;
+        const data = response.data.data;
+        
+        if (!data.welcome_message) {
+          throw new Error('Invalid response: missing welcome message');
+        }
+        
+        console.log('✅ Interview session started successfully');
+        console.log('📝 Welcome message preview:', data.welcome_message.substring(0, 100) + '...');
+        
         return data.welcome_message;
       }
       
-      throw new Error('Invalid response from interview service');
+      throw new Error('Invalid response format from interview service');
+      
     } catch (error: any) {
-      console.error('Failed to start interview session:', error);
+      console.error('❌ Failed to start interview session:', error);
+      console.error('📊 Error details:', {
+        status: error.response?.status,
+        statusText: error.response?.statusText,
+        data: error.response?.data,
+        message: error.message
+      });
       
       // Handle specific error cases
       if (error.response?.status === 404) {
@@ -101,12 +188,30 @@ class InterviewService {
         throw new Error('You can only practice interviews for your saved jobs.');
       }
       
+      if (error.response?.status === 400) {
+        const detail = error.response?.data?.detail || error.response?.data?.message;
+        if (detail && detail.toLowerCase().includes('job')) {
+          throw new Error('Invalid job selected. Please try selecting another job.');
+        }
+        throw new Error(detail || 'Invalid request. Please try again.');
+      }
+      
       if (error.response?.status === 503) {
         throw new Error('Interview AI service is temporarily unavailable. Please try again later.');
       }
       
-      if (error.response?.data?.detail) {
-        throw new Error(error.response.data.detail);
+      // Check for network errors
+      if (!error.response) {
+        throw new Error('Network error. Please check your connection and try again.');
+      }
+      
+      // Extract backend error message
+      const backendMessage = error.response?.data?.detail || 
+                           error.response?.data?.message || 
+                           error.response?.data?.error;
+      
+      if (backendMessage) {
+        throw new Error(backendMessage);
       }
       
       throw new Error('Failed to start interview session. Please try again.');
@@ -118,19 +223,57 @@ class InterviewService {
    */
   async sendInterviewMessage(jobId: string, message: string): Promise<string> {
     try {
-      const response = await apiBase.post(INTERVIEW_ENDPOINTS.CONTINUE_CHAT, {
-        job_id: jobId,
-        message: message,
-      });
+      console.log('💬 Sending interview message...');
+      console.log('📤 Job ID:', jobId);
+      console.log('📤 Message preview:', message.substring(0, 50) + '...');
       
+      // Validate inputs
+      if (!jobId || typeof jobId !== 'string' || jobId.trim() === '') {
+        throw new Error('Invalid job ID provided');
+      }
+      
+      if (!message || typeof message !== 'string' || message.trim() === '') {
+        throw new Error('Message cannot be empty');
+      }
+      
+      const requestPayload = {
+        job_id: jobId.trim(),
+        message: message.trim(),
+      };
+      
+      console.log('📤 Request payload:', requestPayload);
+      
+      const response = await apiBase.post<APIResponse<InterviewChatResponse>>(
+        INTERVIEW_ENDPOINTS.CONTINUE_CHAT,
+        requestPayload
+      );
+      
+      console.log('📦 Continue chat response:', response.data);
+      
+      // Handle backend response format
       if (response.data && response.data.data) {
-        const data = response.data.data as InterviewChatResponse;
+        const data = response.data.data;
+        
+        if (!data.ai_response) {
+          throw new Error('Invalid response: missing AI response');
+        }
+        
+        console.log('✅ AI response received successfully');
+        console.log('📝 Response preview:', data.ai_response.substring(0, 100) + '...');
+        
         return data.ai_response;
       }
       
-      throw new Error('Invalid response from interview service');
+      throw new Error('Invalid response format from interview service');
+      
     } catch (error: any) {
-      console.error('Failed to send interview message:', error);
+      console.error('❌ Failed to send interview message:', error);
+      console.error('📊 Error details:', {
+        status: error.response?.status,
+        statusText: error.response?.statusText,
+        data: error.response?.data,
+        message: error.message
+      });
       
       // Handle specific error cases
       if (error.response?.status === 404) {
@@ -141,15 +284,49 @@ class InterviewService {
         throw new Error('You can only practice interviews for your saved jobs.');
       }
       
+      if (error.response?.status === 400) {
+        const detail = error.response?.data?.detail || error.response?.data?.message;
+        if (detail && detail.toLowerCase().includes('message')) {
+          throw new Error('Invalid message format. Please try again.');
+        }
+        if (detail && detail.toLowerCase().includes('empty')) {
+          throw new Error('Message cannot be empty. Please enter your response.');
+        }
+        throw new Error(detail || 'Invalid request. Please try again.');
+      }
+      
       if (error.response?.status === 503) {
         throw new Error('Interview AI service is temporarily unavailable. Please try again.');
       }
       
-      if (error.response?.data?.detail) {
-        throw new Error(error.response.data.detail);
+      // Check for network errors
+      if (!error.response) {
+        throw new Error('Network error. Please check your connection and try again.');
+      }
+      
+      // Extract backend error message
+      const backendMessage = error.response?.data?.detail || 
+                           error.response?.data?.message || 
+                           error.response?.data?.error;
+      
+      if (backendMessage) {
+        throw new Error(backendMessage);
       }
       
       throw new Error('Failed to get response from interview coach. Please try again.');
+    }
+  }
+
+  /**
+   * Health check for interview service
+   */
+  async healthCheck(): Promise<boolean> {
+    try {
+      const response = await apiBase.get(INTERVIEW_ENDPOINTS.HEALTH_CHECK);
+      return response.status === 200;
+    } catch (error) {
+      console.warn('Interview service health check failed:', error);
+      return false;
     }
   }
 
@@ -179,12 +356,17 @@ class InterviewService {
    * Generate a friendly error message for users
    */
   getFriendlyErrorMessage(error: any): string {
-    if (error.message) {
+    if (error?.message) {
       return error.message;
     }
     
     if (typeof error === 'string') {
       return error;
+    }
+    
+    // If it's a network error
+    if (error?.code === 'NETWORK_ERROR' || error?.request) {
+      return 'Network error. Please check your internet connection and try again.';
     }
     
     return 'Something went wrong. Please try again.';

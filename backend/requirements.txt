@@ -10,7 +10,7 @@ python-dotenv
 python-dateutil
 pytest
 pytest-asyncio
-httpx
 mongomock_motor
 openai>=1.0.0
+apscheduler==3.10.4
 

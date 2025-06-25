@@ -5,16 +5,18 @@ import LoginRegisterPage from './pages/LoginRegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import ProfilePage from './pages/ProfilePage';
 import JobsPage from './pages/JobsPage';
-import JobDetailsPage from './pages/JobDetailsPage';
+import FavoritesPage from './pages/FavoritesPage';
 
 import ProtectedRoute from './components/ProtectedRoute';
 import AppNavBar from './components/AppNavBar';
-import { useAuth } from './context/AuthContext';
+import AuthReady from './components/AuthReady';
+
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { FavoritesProvider } from './context/FavoritesContext';
 
 import { setupInterceptors } from './services/setupInterceptors';
 
-
-function App() {
+function InnerApp() {
   const { isAuthenticated, isLoading, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -23,11 +25,11 @@ function App() {
   }, [logout, navigate]);
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return null;
   }
 
   return (
-    <>
+    <FavoritesProvider>
       {isAuthenticated && <AppNavBar />}
       <Routes>
         <Route
@@ -61,15 +63,25 @@ function App() {
           }
         />
         <Route
-          path="/jobs/:id"
+          path="/favorites"
           element={
             <ProtectedRoute>
-              <JobDetailsPage />
+              <FavoritesPage />
             </ProtectedRoute>
           }
         />
       </Routes>
-    </>
+    </FavoritesProvider>
+  );
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <AuthReady>
+        <InnerApp />
+      </AuthReady>
+    </AuthProvider>
   );
 }
 

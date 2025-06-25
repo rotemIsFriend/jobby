@@ -38,7 +38,7 @@ class AppException(Exception):
     def email_already_exists_exception():
         return HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="This email is already associated with another account."
+            detail="Username already exists. Please choose a different username."
         )
     
     @staticmethod

@@ -26,19 +26,6 @@ async def get_all_jobs(
     jobs = await jobs_handler.get_all_jobs(skip=skip, limit=limit)
     return create_response(jobs, message=JOBS_RETRIEVED)
 
-@router.get("/jobs/{job_id}", response_model=ResponseModel[Job])
-async def get_job_by_id(
-    job_id: str = Path(...),
-    user_id: str = Depends(get_current_user)
-):
-    try:
-        job = await jobs_handler.get_job_by_id(job_id)
-        if not job:
-            raise AppException.job_not_found_exception()
-        return create_response(job, message=JOB_RETRIEVED)
-    except InvalidId:
-        raise AppException.invalid_id_exception()
-
 @router.get("/jobs/filter", response_model=ResponseModel[List[Job]])
 async def filter_jobs(
     location: Optional[str] = None,
@@ -62,3 +49,40 @@ async def filter_jobs(
 
     jobs = await jobs_handler.filter_jobs(query, skip=skip, limit=limit)
     return create_response(jobs, message=FILTERED_JOBS_RETRIEVED)
+
+@router.get("/jobs/{job_id}", response_model=ResponseModel[Job])
+async def get_job_by_id(
+    job_id: str = Path(...),
+    user_id: str = Depends(get_current_user)
+):
+    try:
+        # Validate ObjectId format
+        if not ObjectId.is_valid(job_id):
+            print(f"Invalid ObjectId format: {job_id}")
+            raise AppException.invalid_id_exception()
+            
+        print(f"Fetching job with ID: {job_id}")
+        job = await jobs_handler.get_job_by_id(job_id)
+        
+        if not job:
+            print(f"Job not found: {job_id}")
+            raise AppException.job_not_found_exception()
+            
+        print(f"Successfully fetched job: {job.get('title', 'Unknown')}")
+        return create_response(job, message=JOB_RETRIEVED)
+        
+    except InvalidId:
+        print(f"InvalidId exception for: {job_id}")
+        raise AppException.invalid_id_exception()
+    except AppException:
+        # Re-raise AppExceptions as-is
+        raise
+    except Exception as e:
+        # Log the actual error for debugging
+        print(f"Unexpected error fetching job {job_id}: {str(e)}")
+        print(f"Error type: {type(e)}")
+        import traceback
+        traceback.print_exc()
+        raise AppException.job_not_found_exception()
+
+
