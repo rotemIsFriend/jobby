@@ -79,16 +79,19 @@ async def start_interview_session(request: ChatRequest, user_id: str = Depends(g
         if request.job_id not in saved_job_ids:
             raise HTTPException(status_code=403, detail="You can only practice interviews for your saved jobs")
         
-        # Get welcome message from LLM
+        # Get welcome message from LLM - FIXED PAYLOAD FORMAT
         welcome_payload = {
+            "job_id": request.job_id,
             "job_title": job.get("title", ""),
             "company_name": job.get("company_name", ""),
-            "description": job.get("description", ""),
-            "technologies": job.get("technologies", []),
+            "description": job.get("description", "")[:1000],  # Limit description
+            "technologies": job.get("technologies", [])[:10],   # Limit technologies
             "user_message": "Hello! I'd like to start practicing for this job interview. Please provide a warm welcome and ask me the first interview question based on this role."
         }
         
+        print(f"🔍 DEBUG: Calling LLM with payload: {welcome_payload}")
         welcome_message = await get_llm_response(welcome_payload)
+        print(f"🔍 DEBUG: Received welcome message: {welcome_message[:100]}...")
         
         return create_response({
             "welcome_message": welcome_message,
@@ -120,16 +123,19 @@ async def continue_interview(request: ChatRequest, user_id: str = Depends(get_cu
         if request.job_id not in saved_job_ids:
             raise HTTPException(status_code=403, detail="You can only practice interviews for your saved jobs")
         
-        # Get AI response
+        # Get AI response - FIXED PAYLOAD FORMAT
         chat_payload = {
+            "job_id": request.job_id,
             "job_title": job.get("title", ""),
             "company_name": job.get("company_name", ""),
-            "description": job.get("description", ""),
-            "technologies": job.get("technologies", []),
+            "description": job.get("description", "")[:1000],  # Limit description
+            "technologies": job.get("technologies", [])[:10],   # Limit technologies
             "user_message": request.message.strip()
         }
         
+        print(f"🔍 DEBUG: Calling LLM with chat payload: {chat_payload}")
         ai_response = await get_llm_response(chat_payload)
+        print(f"🔍 DEBUG: Received AI response: {ai_response[:100]}...")
         
         return create_response({
             "ai_response": ai_response,

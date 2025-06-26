@@ -1,47 +1,44 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List
-from bson import ObjectId
-from motor.motor_asyncio import AsyncIOMotorClient
 from llm import call_openai
 
 app = FastAPI()
 
-client = AsyncIOMotorClient("mongodb://mongodb:27017")
-db = client["jobby"]
-
-
 class ChatRequest(BaseModel):
     job_id: str
+    job_title: str
+    company_name: str
+    description: str
+    technologies: List[str]
     user_message: str
-
-
-@app.get("/favorites/jobs", response_model=List[dict])
-async def get_favorite_jobs(user_id: str):
-    user = await db["users"].find_one({"_id": ObjectId(user_id)})
-    if not user or "favorite_jobs" not in user:
-        return []
-
-    job_ids = [ObjectId(jid) for jid in user["favorite_jobs"]]
-    cursor = db["jobs"].find({"_id": {"$in": job_ids}})
-    jobs = await cursor.to_list(length=100)
-
-    return jobs
-
 
 @app.post("/interview")
 async def interview(request: ChatRequest):
-    job = await db["jobs"].find_one({"_id": ObjectId(request.job_id)})
-    if not job:
-        raise HTTPException(status_code=404, detail="Job not found")
-
     try:
+        print(f"🔍 DEBUG: Received request for job_id: {request.job_id}")
+        print(f"🔍 DEBUG: Job title: {request.job_title}")
+        print(f"🔍 DEBUG: Company: {request.company_name}")
+        print(f"🔍 DEBUG: User message: {request.user_message[:50]}...")
+        
         reply = await call_openai(
-            job_title=job.get("title", ""),
-            company_name=job.get("company", ""),
-            description=job.get("description", ""),
+            job_title=request.job_title,
+            company_name=request.company_name,
+            description=request.description,
             user_message=request.user_message
         )
+        
+        print(f"🔍 DEBUG: Generated reply: {reply[:100]}...")
         return {"reply": reply}
+        
     except Exception as e:
+        print(f"❌ ERROR in interview endpoint: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy"}
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8001)

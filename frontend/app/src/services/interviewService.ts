@@ -1,6 +1,26 @@
 // src/services/interviewService.ts - Fixed to match backend API exactly
 
-import apiBase from './axiosInstance';
+import apiBase from '../config/apiBase';
+import { AxiosError } from 'axios';
+
+// Remove duplicate auth interceptor - now handled in apiBase.ts
+
+// Error types for better type safety
+interface BackendErrorResponse {
+  detail?: string;
+  message?: string;
+  error?: string;
+}
+
+interface ServiceError extends Error {
+  response?: {
+    status: number;
+    statusText: string;
+    data: BackendErrorResponse;
+  };
+  code?: string;
+  request?: unknown;
+}
 
 // Updated Types to match backend response format
 export interface InterviewJob {
@@ -87,37 +107,38 @@ class InterviewService {
       console.log('📭 No jobs data in response, returning empty array');
       return [];
       
-    } catch (error: any) {
-      console.error('❌ Failed to fetch interview jobs:', error);
+    } catch (error) {
+      const serviceError = error as AxiosError<BackendErrorResponse>;
+      console.error('❌ Failed to fetch interview jobs:', serviceError);
       console.error('📊 Error details:', {
-        status: error.response?.status,
-        statusText: error.response?.statusText,
-        data: error.response?.data,
-        message: error.message
+        status: serviceError.response?.status,
+        statusText: serviceError.response?.statusText,
+        data: serviceError.response?.data,
+        message: serviceError.message
       });
       
       // Handle specific error cases with user-friendly messages
-      if (error.response?.status === 401) {
+      if (serviceError.response?.status === 401) {
         throw new Error('Please log in to access interview practice');
       }
       
-      if (error.response?.status === 403) {
+      if (serviceError.response?.status === 403) {
         throw new Error('You don\'t have permission to access this feature');
       }
       
-      if (error.response?.status === 404) {
+      if (serviceError.response?.status === 404) {
         throw new Error('Interview service is not available. Please try again later.');
       }
       
       // Check for network errors
-      if (!error.response) {
+      if (!serviceError.response) {
         throw new Error('Network error. Please check your connection and try again.');
       }
       
       // Extract backend error message if available
-      const backendMessage = error.response?.data?.detail || 
-                           error.response?.data?.message || 
-                           error.response?.data?.error;
+      const backendMessage = serviceError.response?.data?.detail || 
+                           serviceError.response?.data?.message || 
+                           serviceError.response?.data?.error;
       
       if (backendMessage) {
         throw new Error(backendMessage);
@@ -170,45 +191,46 @@ class InterviewService {
       
       throw new Error('Invalid response format from interview service');
       
-    } catch (error: any) {
-      console.error('❌ Failed to start interview session:', error);
+    } catch (error) {
+      const serviceError = error as AxiosError<BackendErrorResponse>;
+      console.error('❌ Failed to start interview session:', serviceError);
       console.error('📊 Error details:', {
-        status: error.response?.status,
-        statusText: error.response?.statusText,
-        data: error.response?.data,
-        message: error.message
+        status: serviceError.response?.status,
+        statusText: serviceError.response?.statusText,
+        data: serviceError.response?.data,
+        message: serviceError.message
       });
       
       // Handle specific error cases
-      if (error.response?.status === 404) {
+      if (serviceError.response?.status === 404) {
         throw new Error('The selected job was not found. Please try selecting another job.');
       }
       
-      if (error.response?.status === 403) {
+      if (serviceError.response?.status === 403) {
         throw new Error('You can only practice interviews for your saved jobs.');
       }
       
-      if (error.response?.status === 400) {
-        const detail = error.response?.data?.detail || error.response?.data?.message;
+      if (serviceError.response?.status === 400) {
+        const detail = serviceError.response?.data?.detail || serviceError.response?.data?.message;
         if (detail && detail.toLowerCase().includes('job')) {
           throw new Error('Invalid job selected. Please try selecting another job.');
         }
         throw new Error(detail || 'Invalid request. Please try again.');
       }
       
-      if (error.response?.status === 503) {
+      if (serviceError.response?.status === 503) {
         throw new Error('Interview AI service is temporarily unavailable. Please try again later.');
       }
       
       // Check for network errors
-      if (!error.response) {
+      if (!serviceError.response) {
         throw new Error('Network error. Please check your connection and try again.');
       }
       
       // Extract backend error message
-      const backendMessage = error.response?.data?.detail || 
-                           error.response?.data?.message || 
-                           error.response?.data?.error;
+      const backendMessage = serviceError.response?.data?.detail || 
+                           serviceError.response?.data?.message || 
+                           serviceError.response?.data?.error;
       
       if (backendMessage) {
         throw new Error(backendMessage);
@@ -266,26 +288,27 @@ class InterviewService {
       
       throw new Error('Invalid response format from interview service');
       
-    } catch (error: any) {
-      console.error('❌ Failed to send interview message:', error);
+    } catch (error) {
+      const serviceError = error as AxiosError<BackendErrorResponse>;
+      console.error('❌ Failed to send interview message:', serviceError);
       console.error('📊 Error details:', {
-        status: error.response?.status,
-        statusText: error.response?.statusText,
-        data: error.response?.data,
-        message: error.message
+        status: serviceError.response?.status,
+        statusText: serviceError.response?.statusText,
+        data: serviceError.response?.data,
+        message: serviceError.message
       });
       
       // Handle specific error cases
-      if (error.response?.status === 404) {
+      if (serviceError.response?.status === 404) {
         throw new Error('The interview session was not found. Please start a new session.');
       }
       
-      if (error.response?.status === 403) {
+      if (serviceError.response?.status === 403) {
         throw new Error('You can only practice interviews for your saved jobs.');
       }
       
-      if (error.response?.status === 400) {
-        const detail = error.response?.data?.detail || error.response?.data?.message;
+      if (serviceError.response?.status === 400) {
+        const detail = serviceError.response?.data?.detail || serviceError.response?.data?.message;
         if (detail && detail.toLowerCase().includes('message')) {
           throw new Error('Invalid message format. Please try again.');
         }
@@ -295,19 +318,19 @@ class InterviewService {
         throw new Error(detail || 'Invalid request. Please try again.');
       }
       
-      if (error.response?.status === 503) {
-        throw new Error('Interview AI service is temporarily unavailable. Please try again.');
+      if (serviceError.response?.status === 503) {
+        throw new Error('Interview AI service is temporarily unavailable. Please try again later.');
       }
       
       // Check for network errors
-      if (!error.response) {
+      if (!serviceError.response) {
         throw new Error('Network error. Please check your connection and try again.');
       }
       
       // Extract backend error message
-      const backendMessage = error.response?.data?.detail || 
-                           error.response?.data?.message || 
-                           error.response?.data?.error;
+      const backendMessage = serviceError.response?.data?.detail || 
+                           serviceError.response?.data?.message || 
+                           serviceError.response?.data?.error;
       
       if (backendMessage) {
         throw new Error(backendMessage);
@@ -355,8 +378,8 @@ class InterviewService {
   /**
    * Generate a friendly error message for users
    */
-  getFriendlyErrorMessage(error: any): string {
-    if (error?.message) {
+  getFriendlyErrorMessage(error: unknown): string {
+    if (error instanceof Error) {
       return error.message;
     }
     
@@ -364,8 +387,10 @@ class InterviewService {
       return error;
     }
     
+    const serviceError = error as ServiceError;
+    
     // If it's a network error
-    if (error?.code === 'NETWORK_ERROR' || error?.request) {
+    if (serviceError?.code === 'NETWORK_ERROR' || serviceError?.request) {
       return 'Network error. Please check your internet connection and try again.';
     }
     
@@ -383,5 +408,5 @@ export { InterviewService };
 export const validateInterviewMessage = (message: string) => 
   interviewService.validateMessage(message);
 
-export const getFriendlyErrorMessage = (error: any) => 
+export const getFriendlyErrorMessage = (error: unknown) => 
   interviewService.getFriendlyErrorMessage(error);

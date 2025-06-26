@@ -11,7 +11,6 @@ import {
   useTheme,
   alpha,
   Fade,
-  Grow,
   Tooltip,
   IconButton,
 } from '@mui/material';
@@ -84,17 +83,14 @@ interface Job {
   salary_range?: { min: number; max: number };
   remote?: boolean;
   external_id?: string;
-  company_website?: string; // Added for quick apply feature
-  apply_url?: string; // Added for quick apply feature
+  company_website?: string;
+  apply_url?: string;
 }
 
 interface JobCardProps {
   job: Job;
   onDetailsClick: (id: string) => void;
-  userTechnologies?: string[]; // User's preferred technologies for match calculation
-  showQuickApply?: boolean;
-  onQuickApply?: (jobId: string) => void;
-  onShare?: (job: Job) => void;
+  userTechnologies?: string[];
   className?: string;
 }
 
@@ -102,9 +98,6 @@ const JobCard: React.FC<JobCardProps> = ({
   job, 
   onDetailsClick,
   userTechnologies = [],
-  showQuickApply = true,
-  onQuickApply,
-  onShare,
   className
 }) => {
   const theme = useTheme();
@@ -117,7 +110,6 @@ const JobCard: React.FC<JobCardProps> = ({
     }
 
     const userTechSet = new Set(userTechnologies.map(tech => tech.toLowerCase()));
-    const jobTechSet = new Set(job.technologies.map(tech => tech.toLowerCase()));
     
     const matches = job.technologies.filter(tech => 
       userTechSet.has(tech.toLowerCase())
@@ -172,32 +164,67 @@ const JobCard: React.FC<JobCardProps> = ({
       .slice(0, 2);
   };
 
-  const handleQuickApply = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
-    if (onQuickApply) {
-      onQuickApply(job._id);
-    }
-  };
-
   const handleViewDetails = (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
     onDetailsClick(job._id);
   };
 
-  const handleShare = (e: React.MouseEvent) => {
+  const handleShare = async (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
-    if (onShare) {
-      onShare(job);
-    } else {
-      // Fallback: copy to clipboard
-      const jobUrl = `${window.location.origin}/jobs/${job._id}`;
-      navigator.clipboard.writeText(jobUrl).then(() => {
-        // Could show a toast notification here
-        console.log('Job URL copied to clipboard');
-      });
+    
+    const shareData = {
+      title: `${job.title} at ${job.company_name}`,
+      text: `Check out this ${job.experience_level} position: ${job.title} at ${job.company_name} in ${job.location}`,
+      url: `${window.location.origin}/jobs/${job._id}`
+    };
+
+    try {
+      // Use Web Share API if available (mobile devices)
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        // Fallback: copy to clipboard
+        await navigator.clipboard.writeText(shareData.url);
+        
+        // Simple visual feedback
+        const shareButton = e.currentTarget as HTMLElement;
+        const shareIcon = shareButton.querySelector('svg');
+        if (shareIcon) {
+          const originalColor = shareIcon.style.color;
+          shareIcon.style.color = theme.palette.success.main;
+          
+          // Create a temporary tooltip effect
+          const tooltip = document.createElement('div');
+          tooltip.textContent = '✓ Copied!';
+          tooltip.style.cssText = `
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: ${theme.palette.success.main};
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            z-index: 1000;
+            pointer-events: none;
+          `;
+          shareButton.style.position = 'relative';
+          shareButton.appendChild(tooltip);
+          
+          setTimeout(() => {
+            if (shareIcon) shareIcon.style.color = originalColor;
+            if (tooltip && shareButton.contains(tooltip)) {
+              shareButton.removeChild(tooltip);
+            }
+          }, 2000);
+        }
+      }
+    } catch (error) {
+      console.log('Error sharing:', error);
     }
   };
 
@@ -246,7 +273,7 @@ const JobCard: React.FC<JobCardProps> = ({
             boxShadow: `0 12px 40px ${alpha(theme.palette.primary.main, 0.15)}`,
           },
         }}
-        onClick={handleViewDetails} // Updated to use the new handler
+        onClick={handleViewDetails}
       >
         {/* Job Status Badges */}
         <Box sx={{ position: 'absolute', top: -8, right: 16, display: 'flex', gap: 1 }}>
@@ -351,6 +378,7 @@ const JobCard: React.FC<JobCardProps> = ({
                     onClick={handleShare}
                     sx={{
                       color: 'text.secondary',
+                      transition: 'all 0.2s ease',
                       '&:hover': {
                         color: theme.palette.primary.main,
                         backgroundColor: alpha(theme.palette.primary.main, 0.08),
@@ -511,7 +539,6 @@ const JobCard: React.FC<JobCardProps> = ({
                   transition: 'all 0.2s ease',
                   fontWeight: 600,
                   borderRadius: 2,
-                  // Enhanced animation on hover
                   '&:hover': {
                     transform: 'translateY(-1px)',
                     boxShadow: `0 6px 16px ${alpha(theme.palette.primary.main, 0.4)}`,

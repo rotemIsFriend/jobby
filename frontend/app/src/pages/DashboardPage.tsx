@@ -40,6 +40,7 @@ import { formatTimeAgo } from '../utils/dateUtils';
 import { Job } from '../utils/jobUtils';
 import DashboardWelcome from '../components/DashboardWelcome';
 import InterviewModal from '../components/InterviewModal';
+import JobDetailsModal from '../components/JobDetailsModal';
 import { useInterview } from '../hooks/useInterview';
 
 interface StatsCardProps {
@@ -484,9 +485,24 @@ const DashboardPage: React.FC = () => {
     clearError: clearInterviewError,
   } = useInterview();
 
-  const handleDetailsClick = (id: string) => {
-    navigate(`/jobs/${id}`);
-  };
+const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
+const [jobDetailsModalOpen, setJobDetailsModalOpen] = useState(false);
+
+const handleDetailsClick = (id: string) => {
+  setSelectedJobId(id);
+  setJobDetailsModalOpen(true);
+};
+
+const handleCloseJobDetailsModal = () => {
+  setJobDetailsModalOpen(false);
+  setSelectedJobId(null);
+};
+
+<JobDetailsModal
+  open={jobDetailsModalOpen}
+  onClose={handleCloseJobDetailsModal}
+  jobId={selectedJobId}
+/>
 
   const handleOpenInterviewModal = () => {
     setInterviewModalOpen(true);
