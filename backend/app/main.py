@@ -32,6 +32,7 @@ async def lifespan(app: FastAPI):
     logger.info("🛑 Shutting down Jobby application...")
     job_scheduler.stop_scheduler()
 
+
 # Create FastAPI app with lifespan
 app = FastAPI(
     title="Jobby - Remote Job Platform",
@@ -62,16 +63,4 @@ async def root():
         "message": "Jobby API is running", 
         "scheduler_active": job_scheduler.scheduler.running,
         "next_import": job_scheduler.get_next_run_time().isoformat() if job_scheduler.get_next_run_time() else None
-    }
-
-@app.get("/health")
-async def health_check():
-    """Health check endpoint with scheduler status"""
-    next_run = job_scheduler.get_next_run_time()
-    
-    return {
-        "status": "healthy",
-        "scheduler_running": job_scheduler.scheduler.running,
-        "next_import": next_run.isoformat() if next_run else None,
-        "message": "Automatic job imports running 4 times daily"
     }

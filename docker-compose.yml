@@ -13,6 +13,7 @@ services:
         condition: service_healthy
     environment:
       - MONGO_URI=mongodb://mongo:27017
+      - LLM_SERVICE_URL=http://jobby-llm:8001/interview
 
   llm-service:
     build:
