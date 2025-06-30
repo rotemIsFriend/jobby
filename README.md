@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="frontend/public/logo.png" alt="Jobby Logo" width="200" height="auto">
+  <img src="https://raw.githubusercontent.com/rotemIsFriend/jobby/frontend/app/public/logo.png" alt="Jobby Logo" width="200" height="auto">
   
   # 🚀 Jobby - AI-Powered Remote Job Search Platform
   
@@ -401,7 +401,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 - **Issues**: [GitHub Issues](https://github.com/yourusername/jobby/issues)
 - **Discussions**: [GitHub Discussions](https://github.com/yourusername/jobby/discussions)
-- **Email**: support@jobby.dev
+- **Email**: rotman1999@gmail.com
 
 ---
 
