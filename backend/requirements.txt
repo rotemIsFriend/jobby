@@ -1,16 +1,87 @@
-fastapi
-uvicorn
-motor
-httpx
-beautifulsoup4
-pydantic[email]
-passlib[bcrypt]
-python-jose[cryptography]
-python-dotenv
-python-dateutil
-pytest
-pytest-asyncio
-mongomock_motor
-openai>=1.0.0
-apscheduler==3.10.4
+# requirements.txt - Backend Dependencies (Application + Testing)
+# Place this file in /backend/ directory
 
+# ========================================
+# CORE FRAMEWORK & SERVER
+# ========================================
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+
+# ========================================
+# DATABASE & ODM
+# ========================================
+motor==3.3.2                    # Async MongoDB driver
+pymongo==4.6.0                  # MongoDB driver (required by motor)
+
+# ========================================
+# HTTP CLIENT & WEB SCRAPING
+# ========================================
+httpx==0.25.2                   # Async HTTP client
+beautifulsoup4==4.12.2          # HTML parsing for job descriptions
+
+# ========================================
+# DATA VALIDATION & SERIALIZATION
+# ========================================
+pydantic[email]==2.5.0          # Data validation with email support
+
+# ========================================
+# AUTHENTICATION & SECURITY
+# ========================================
+passlib[bcrypt]==1.7.4          # Password hashing
+python-jose[cryptography]==3.3.0 # JWT token handling
+
+# ========================================
+# CONFIGURATION & UTILITIES
+# ========================================
+python-dotenv==1.0.0            # Environment variable loading
+python-dateutil==2.8.2          # Date parsing utilities
+
+# ========================================
+# AI/ML INTEGRATION
+# ========================================
+openai>=1.0.0                   # OpenAI API client
+
+# ========================================
+# BACKGROUND JOBS & SCHEDULING
+# ========================================
+apscheduler==3.10.4             # Job scheduling for automated imports
+
+# ========================================
+# TESTING FRAMEWORK
+# ========================================
+pytest==7.4.3                   # Main testing framework
+pytest-asyncio==0.21.1          # Async test support
+pytest-cov==4.1.0               # Coverage reporting
+pytest-mock==3.12.0             # Mocking utilities
+pytest-html==4.1.1              # HTML test reports
+
+# ========================================
+# TESTING - DATABASE & MOCKING
+# ========================================
+mongomock-motor==0.0.21         # MongoDB mocking for tests
+requests-mock==1.11.0           # HTTP request mocking
+responses==0.24.1               # Alternative HTTP mocking
+
+# ========================================
+# TESTING - DATA FACTORIES & UTILITIES
+# ========================================
+factory-boy==3.3.0              # Test data factories
+faker==20.1.0                   # Fake data generation
+freezegun==1.2.2                # DateTime mocking
+
+# ========================================
+# DEVELOPMENT & DEBUGGING
+# ========================================
+# Uncomment these for development environment:
+# black==23.11.0                 # Code formatting
+# isort==5.12.0                  # Import sorting
+# flake8==6.1.0                  # Code linting
+# mypy==1.7.1                    # Type checking
+
+# ========================================
+# PRODUCTION EXTRAS (Optional)
+# ========================================
+# Uncomment these for production deployment:
+# gunicorn==21.2.0               # Production WSGI server
+# prometheus-client==0.19.0      # Metrics collection
+# structlog==23.2.0              # Structured logging
