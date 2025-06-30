@@ -6,7 +6,6 @@ import {
   Button,
   Box,
   Alert,
-  Paper,
   Stack,
   Card,
   CardContent,
@@ -33,7 +32,6 @@ import {
 import {
   Person,
   Email,
-  Work,
   Bookmark,
   Security,
   Delete,
@@ -43,13 +41,12 @@ import {
   Dashboard,
   ArrowBack,
   AccountBox,
-  Visibility,
-  TrendingUp,
-  CheckCircle,
-  Warning,
   LockReset,
   Settings,
   PersonOutline,
+  TrendingUp,
+  CheckCircle,
+  Warning,
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -235,14 +232,15 @@ const ProfilePage: React.FC = () => {
         setEmail(data.email || '');
         setUsername(data.username || '');
         setSavedJobs(data.saved_jobs || []);
-        setFullName('');
+        setFullName(data.full_name || '');
         
         setTempEmail(data.email || '');
         setTempUsername(data.username || '');
-        setTempFullName('');
+        setTempFullName(data.full_name || '');
         
-      } catch (err: any) {
-        setError(err.response?.data?.detail || err.message || 'Failed to fetch profile');
+      } catch (err: unknown) {
+        const error = err as { response?: { data?: { detail?: string } }; message?: string };
+        setError(error.response?.data?.detail || error.message || 'Failed to fetch profile');
       } finally {
         setLoading(false);
       }
@@ -280,7 +278,7 @@ const ProfilePage: React.FC = () => {
       setError('');
       setSuccess('');
 
-      const updateData: any = {};
+      const updateData: Record<string, string> = {};
       
       if (tempEmail !== email) updateData.email = tempEmail;
       if (tempUsername !== username) updateData.username = tempUsername;
@@ -306,8 +304,9 @@ const ProfilePage: React.FC = () => {
       setSuccess('Profile updated successfully!');
       setSnackbarOpen(true);
 
-    } catch (err: any) {
-      setError(err.response?.data?.detail || err.message || 'Update failed');
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { detail?: string } }; message?: string };
+      setError(error.response?.data?.detail || error.message || 'Update failed');
     } finally {
       setSaving(false);
     }
@@ -321,8 +320,9 @@ const ProfilePage: React.FC = () => {
       });
       logout();
       navigate('/login');
-    } catch (err: any) {
-      setError(err.response?.data?.detail || err.message || 'Account deletion failed');
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { detail?: string } }; message?: string };
+      setError(error.response?.data?.detail || error.message || 'Account deletion failed');
       setDeleteDialogOpen(false);
     }
   };
@@ -709,7 +709,9 @@ const ProfilePage: React.FC = () => {
                       variant="outlined"
                       color="primary"
                       startIcon={<LockReset />}
-                      onClick={() => {/* TODO: Implement password change */}}
+                      onClick={() => {
+                        console.log('Password change not yet implemented');
+                      }}
                       fullWidth
                       sx={{ 
                         justifyContent: 'flex-start', 
@@ -795,13 +797,6 @@ const ProfilePage: React.FC = () => {
                       onClick={() => navigate('/favorites')}
                       delay={0}
                     />
-                    <StatsCard
-                      title="Profile Views"
-                      value={0}
-                      icon={Visibility}
-                      color="secondary"
-                      delay={1}
-                    />
                   </Stack>
                 </CardContent>
               </Card>
@@ -838,7 +833,6 @@ const ProfilePage: React.FC = () => {
                   <Stack spacing={2}>
                     {[
                       { icon: Dashboard, label: 'Go to Dashboard', path: '/dashboard' },
-                      { icon: Work, label: 'Browse Jobs', path: '/jobs' },
                       { icon: Bookmark, label: `My Saved Jobs (${savedJobs.length})`, path: '/favorites' },
                     ].map((action, index) => (
                       <Fade in timeout={1200 + index * 100} key={action.path}>

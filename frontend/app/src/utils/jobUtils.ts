@@ -17,6 +17,14 @@ export interface DashboardStats {
   thisWeekCount: number;
 }
 
+export interface RecentActivity {
+  id: number;
+  action: string;
+  time: string;
+  type: string;
+  job_id: string | null;
+}
+
 /**
  * Extract unique technologies from a list of jobs
  */
@@ -82,15 +90,19 @@ export const getRecommendedJobs = (
 };
 
 /**
- * Calculate dashboard statistics
+ * Calculate dashboard statistics - PRODUCTION VERSION
  */
 export const calculateStats = (
   savedJobs: Job[], 
-  totalJobs: number
+  totalJobs: number,
+  realApplicationsCount?: number,
+  realThisWeekCount?: number
 ): DashboardStats => {
   const savedCount = savedJobs.length;
-  const applicationsCount = Math.max(savedCount * 2, 3); // Mock calculation
-  const thisWeekCount = Math.min(savedCount, 3); // Mock calculation
+  
+  // Use real data when available, fallback to 0 (not mock calculations)
+  const applicationsCount = realApplicationsCount ?? 0;
+  const thisWeekCount = realThisWeekCount ?? 0;
 
   return {
     savedJobsCount: savedCount,
@@ -101,42 +113,39 @@ export const calculateStats = (
 };
 
 /**
- * Generate recent activity based on saved jobs
+ * Generate recent activity based on real data - PRODUCTION VERSION
  */
-export const generateRecentActivity = (savedJobs: Job[]) => {
-  const activities = [];
+export const generateRecentActivity = (
+  savedJobs: Job[], 
+  realApplications?: RecentActivity[]
+): RecentActivity[] => {
+  const activities: RecentActivity[] = [];
   
-  // Add saved job activities
+  // Add saved job activities (real data)
   savedJobs.slice(0, 3).forEach((job, index) => {
     activities.push({
       id: index + 1,
-      action: `Saved a job: ${job.title}`,
-      time: index === 0 ? 'Today' : index === 1 ? 'Yesterday' : `${index}d ago`,
+      action: `Saved ${job.title} at ${job.company_name}`,
+      time: index === 0 ? 'Today' : index === 1 ? 'Yesterday' : `${index + 1}d ago`,
       type: 'job_saved',
       job_id: job._id
     });
   });
 
-  // Add mock application activities if we have room
-  if (activities.length < 4) {
-    const mockApplications = [
-      { action: 'Applied to a job: Data Scientist', company: 'TechCorp' },
-      { action: 'Applied to a job: Frontend Developer', company: 'StartupXYZ' },
-      { action: 'Viewed job details: Backend Engineer', company: 'BigTech' },
-    ];
-
-    mockApplications.slice(0, 4 - activities.length).forEach((app, index) => {
+  // Add real application activities if provided by backend
+  if (realApplications && realApplications.length > 0) {
+    realApplications.slice(0, 5 - activities.length).forEach((app, index) => {
       activities.push({
         id: activities.length + index + 1,
         action: app.action,
-        time: index === 0 ? 'Yesterday' : `${index + 1}d ago`,
-        type: 'job_applied',
-        job_id: null
+        time: app.time,
+        type: app.type,
+        job_id: app.job_id
       });
     });
   }
 
-  // Add welcome message if no activities
+  // Only add welcome message if no activities at all
   if (activities.length === 0) {
     activities.push({
       id: 1,
@@ -147,5 +156,5 @@ export const generateRecentActivity = (savedJobs: Job[]) => {
     });
   }
 
-  return activities.slice(0, 5); // Limit to 5 activities
+  return activities.slice(0, 5);
 };

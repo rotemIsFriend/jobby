@@ -66,6 +66,7 @@ const StatsCard: React.FC<StatsCardProps> = ({
     success: `linear-gradient(135deg, ${theme.palette.success.main}15, ${theme.palette.success.main}08)`,
     warning: `linear-gradient(135deg, ${theme.palette.warning.main}15, ${theme.palette.warning.main}08)`,
   };
+
   
   return (
     <Slide direction="up" in timeout={600 + delay * 100}>
@@ -521,6 +522,21 @@ const handleCloseJobDetailsModal = () => {
     return await sendMessage(jobId, message);
   };
 
+  const calculateProfileCompletion = (user: { username?: string; email?: string; full_name?: string } | null | undefined): number => {
+    if (!user) return 0;
+    let completion = 0;
+    const fields = ['username', 'email', 'full_name'] as const;
+    
+    fields.forEach(field => {
+      const value = user[field];
+      if (value && value.trim() !== '') {
+        completion += (100 / fields.length);
+      }
+    });
+ 
+ return Math.round(completion);
+};
+
   if (loading) {
     return (
       <Container 
@@ -569,7 +585,7 @@ const handleCloseJobDetailsModal = () => {
         userStats={{
           savedJobsCount: stats?.savedJobsCount || 0,
           applicationsSent: stats?.applicationsCount || 0,
-          profileCompletion: 75, // You can calculate this based on user profile
+          profileCompletion: calculateProfileCompletion(user),
           streakDays: stats?.thisWeekCount || 1,
         }}
         onStartInterview={handleOpenInterviewModal}

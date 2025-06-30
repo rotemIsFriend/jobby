@@ -11,7 +11,6 @@ import {
   ToggleButtonGroup,
   Grid,
   Paper,
-  Chip,
   Menu,
   MenuItem,
   Alert,
@@ -20,7 +19,6 @@ import {
   alpha,
   Fade,
   Zoom,
-  Grow,
   Slide,
   Tooltip,
   CircularProgress,
@@ -31,13 +29,8 @@ import {
   ViewModule,
   ViewList,
   FileDownload,
-  Sort,
   FavoriteBorder,
   Favorite,
-  TrendingUp,
-  Work,
-  LocationOn,
-  FilterList,
   KeyboardArrowDown,
   Insights,
   BusinessCenter,
@@ -47,7 +40,8 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useFavorites } from '../context/FavoritesContext';
 import EnhancedJobCard from '../components/JobCard';
-import { useScrollDirection } from '../hooks/useScrollDirection'; // Add this import
+import JobDetailsModal from '../components/JobDetailsModal'; // Add this import
+import { useScrollDirection } from '../hooks/useScrollDirection';
 
 type SortOption = 'newest' | 'oldest' | 'company' | 'title';
 
@@ -162,6 +156,21 @@ const FavoritesPage: React.FC = () => {
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [sortAnchor, setSortAnchor] = useState<null | HTMLElement>(null);
   const [exporting, setExporting] = useState(false);
+
+  // Add modal state
+  const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
+  const [jobDetailsModalOpen, setJobDetailsModalOpen] = useState(false);
+
+  // Add modal handlers
+  const handleDetailsClick = (id: string) => {
+    setSelectedJobId(id);
+    setJobDetailsModalOpen(true);
+  };
+
+  const handleCloseJobDetailsModal = () => {
+    setJobDetailsModalOpen(false);
+    setSelectedJobId(null);
+  };
 
   const filteredAndSortedFavorites = useMemo(() => {
     let filtered = [...favorites];
@@ -724,7 +733,7 @@ const FavoritesPage: React.FC = () => {
                   >
                     <EnhancedJobCard 
                       job={job} 
-                      onDetailsClick={(id) => navigate(`/jobs/${id}`)}
+                      onDetailsClick={handleDetailsClick} // Updated to use modal handler
                     />
                   </Box>
                 </Grid>
@@ -784,6 +793,13 @@ const FavoritesPage: React.FC = () => {
           </Slide>
         )}
       </Container>
+
+      {/* Job Details Modal */}
+      <JobDetailsModal
+        open={jobDetailsModalOpen}
+        onClose={handleCloseJobDetailsModal}
+        jobId={selectedJobId}
+      />
     </Box>
   );
 };

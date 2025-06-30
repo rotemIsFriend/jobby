@@ -1,6 +1,10 @@
-# 🚀 Jobby - AI-Powered Job Search Platform
-
-> **Enterprise-grade job discovery with intelligent interview preparation**
+<div align="center">
+  <img src="frontend/public/logo.png" alt="Jobby Logo" width="200" height="auto">
+  
+  # 🚀 Jobby - AI-Powered Remote Job Search Platform
+  
+  > **Enterprise-grade job discovery with intelligent interview preparation**
+</div>
 
 A sophisticated full-stack application that revolutionizes job searching through AI-powered interview coaching, smart recommendations, and automated job aggregation. Built with modern microservices architecture and production-ready practices.
 
@@ -111,7 +115,7 @@ Create the following environment files:
 
 #### **Backend Environment** (`.env` in `/backend/app/`)
 ```env
-SECRET_KEY=your-super-secret-key-min-32-chars
+SECRET_KEY=your-super-secret-key
 MONGO_URI=mongodb://mongo:27017
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 ALGORITHM=HS256
@@ -167,7 +171,7 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ### Frontend Development
 
 ```bash
-cd frontend
+cd frontend/app
 npm install
 npm start
 ```
@@ -241,47 +245,7 @@ POST /interview/continue   # Continue conversation
 ```bash
 cd backend
 pytest -v
-pytest --cov=app tests/  # With coverage
-```
-
-### Frontend Tests
-
-```bash
-cd frontend
-npm test
-npm run test:coverage
-```
-
-### Integration Tests
-
-```bash
-# Test full application stack
-docker-compose -f docker-compose.test.yml up --abort-on-container-exit
-```
-
----
-
-## 📦 Deployment
-
-### Production Deployment
-
-```bash
-# Production build
-docker-compose -f docker-compose.prod.yml up -d
-
-# Scale services
-docker-compose up -d --scale backend=3
-```
-
-### Environment Variables for Production
-
-```env
-# Additional production variables
-NODE_ENV=production
-FASTAPI_ENV=production
-MONGO_URI=mongodb://your-production-mongo-cluster
-SECRET_KEY=your-production-secret-key
-CORS_ORIGINS=https://yourdomain.com
+pytest --cov=app tests/unit  # With coverage
 ```
 
 ### Health Checks
@@ -445,6 +409,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **⭐ Star this repository if you found it helpful!**
 
-Built with ❤️ by [Your Name](https://github.com/yourusername)
+Built with ❤️ by Rotem Haver (https://github.com/rotemIsFriend)
 
 </div>
