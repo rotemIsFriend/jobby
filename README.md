@@ -1,5 +1,6 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/rotemIsFriend/jobby/frontend/app/public/logo.png" alt="Jobby Logo" width="200" height="auto">
+    <img src="assets/logo.png" alt="Jobby Logo" width="200" height="auto">
+
   
   # 🚀 Jobby - AI-Powered Remote Job Search Platform
   
