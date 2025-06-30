@@ -16,6 +16,17 @@ A sophisticated full-stack application that revolutionizes job searching through
 [![Docker](https://img.shields.io/badge/Docker-2CA5E0?style=for-the-badge&logo=docker&logoColor=white)](https://docker.com/)
 [![OpenAI](https://img.shields.io/badge/OpenAI-412991?style=for-the-badge&logo=openai&logoColor=white)](https://openai.com/)
 
+## 🎥 Live Demo
+
+<div align="center">
+  <a href="https://www.youtube.com/watch?v=wIY-z4Oua9g">
+    <img src="https://img.youtube.com/vi/wIY-z4Oua9g/maxresdefault.jpg" alt="Jobby Demo Video" width="600">
+  </a>
+  
+  <p><strong>🎬 Click the image above to watch the full demo video</strong></p>
+  
+  [![Watch Demo](https://img.shields.io/badge/▶️%20Watch%20Demo-YouTube-red?style=for-the-badge&logo=youtube)](https://www.youtube.com/watch?v=wIY-z4Oua9g)
+</div>
 ---
 
 ## ✨ Features
