@@ -1,5 +1,5 @@
 <div align="center">
-    <img src="assets/logo.png" alt="Jobby Logo" width="200" height="auto">
+    <img src="assets/favicon.svg" alt="Jobby Logo" width="200" height="auto">
 
   
   # 🚀 Jobby - AI-Powered Remote Job Search Platform
